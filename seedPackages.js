@@ -1,0 +1,103 @@
+require("dotenv").config();
+const mongoose = require("mongoose");
+const Package = require("./models/package");
+
+mongoose.connect(process.env.MONGO_URL).then(async () => {
+  await Package.deleteMany({});
+
+  await Package.insertMany([
+    {
+      name: "Goa Beach Bliss",
+      description: "Soak in the sun, sand, and sea with this all-inclusive Goa getaway. Includes beachfront hotel, flights, and guided tours.",
+      image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800",
+      destination: "Goa",
+      duration: 4,
+      price: 18999,
+      originalPrice: 24999,
+      includes: { hotel: true, flight: true, train: false },
+      highlights: ["4 nights beachfront hotel", "Return flights", "Airport transfers", "Guided tour"],
+      category: "Beach",
+      rating: 4.8,
+      totalBookings: 320,
+      isPopular: true,
+    },
+    {
+      name: "Manali Snow Adventure",
+      description: "Experience the majestic Himalayas with snow activities, cozy stays, and scenic train journey through the mountains.",
+      image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800",
+      destination: "Manali",
+      duration: 6,
+      price: 22999,
+      originalPrice: 29999,
+      includes: { hotel: true, flight: false, train: true },
+      highlights: ["6 nights mountain resort", "AC train tickets", "Snow activities", "Meals included"],
+      category: "Mountain",
+      rating: 4.7,
+      totalBookings: 210,
+      isPopular: true,
+    },
+    {
+      name: "Rajasthan Royal Heritage",
+      description: "Discover palaces, forts, and the golden desert of Rajasthan in this regal heritage tour package.",
+      image: "https://images.unsplash.com/photo-1477587458883-47145ed6979c?w=800",
+      destination: "Jaipur",
+      duration: 5,
+      price: 16999,
+      originalPrice: 21999,
+      includes: { hotel: true, flight: true, train: false },
+      highlights: ["5 nights palace hotel", "Return flights", "Heritage city tour", "Camel safari"],
+      category: "Heritage",
+      rating: 4.6,
+      totalBookings: 180,
+      isPopular: false,
+    },
+    {
+      name: "Kerala Backwaters Escape",
+      description: "Float through serene backwaters on a houseboat, surrounded by lush greenery and tranquil Kerala.",
+      image: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800",
+      destination: "Kerala",
+      duration: 5,
+      price: 20999,
+      originalPrice: 26999,
+      includes: { hotel: true, flight: true, train: false },
+      highlights: ["2 nights houseboat", "3 nights resort", "Return flights", "Ayurvedic spa"],
+      category: "Beach",
+      rating: 4.9,
+      totalBookings: 290,
+      isPopular: true,
+    },
+    {
+      name: "Varanasi Pilgrimage Tour",
+      description: "Experience the spiritual heart of India with ghats, temples, and sacred ceremonies along the Ganges.",
+      image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800",
+      destination: "Varanasi",
+      duration: 3,
+      price: 9999,
+      originalPrice: 13999,
+      includes: { hotel: true, flight: false, train: true },
+      highlights: ["3 nights hotel", "AC train tickets", "Ganga aarti tour", "Temple visits"],
+      category: "Pilgrimage",
+      rating: 4.5,
+      totalBookings: 150,
+      isPopular: false,
+    },
+    {
+      name: "Honeymoon in Andaman",
+      description: "A romantic escape to pristine islands with crystal clear waters, coral reefs, and luxury stays.",
+      image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800",
+      destination: "Andaman",
+      duration: 7,
+      price: 35999,
+      originalPrice: 44999,
+      includes: { hotel: true, flight: true, train: false },
+      highlights: ["7 nights luxury resort", "Return flights", "Snorkeling & scuba", "Candlelight dinner"],
+      category: "Honeymoon",
+      rating: 4.9,
+      totalBookings: 95,
+      isPopular: true,
+    },
+  ]);
+
+  console.log("✅ Packages seeded successfully!");
+  mongoose.connection.close();
+});

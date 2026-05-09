@@ -1,0 +1,156 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .packages-hero {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    padding: 3rem 1.5rem 2rem;
+    text-align: center;
+    border-radius: 0 0 2rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .packages-hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .packages-hero p { color: #94a3b8; font-size: 1rem; }
+
+  .category-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem; }
+  .category-pill {
+    padding: 8px 20px;
+    border-radius: 50px;
+    border: 1.5px solid #dee2e6;
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    color: #495057;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .category-pill:hover, .category-pill.active {
+    background: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+  }
+
+  .package-card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    transition: transform 0.25s, box-shadow 0.25s;
+    height: 100%;
+  }
+  .package-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+
+  .package-img-wrap { position: relative; overflow: hidden; height: 200px; }
+  .package-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .package-card:hover .package-img-wrap img { transform: scale(1.05); }
+
+  .popular-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: #ff6b35; color: white;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 50px;
+  }
+  .duration-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(0,0,0,0.6); color: white;
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 50px;
+  }
+
+  .package-body { padding: 1.25rem; }
+  .package-destination { font-size: 12px; color: #6b7280; font-weight: 500; margin-bottom: 4px; }
+  .package-name { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 8px; }
+
+  .includes-icons { display: flex; gap: 8px; margin-bottom: 12px; }
+  .inc-badge {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 50px; font-weight: 500;
+    background: #eff6ff; color: #2563eb;
+    border: 1px solid #dbeafe;
+  }
+
+  .package-rating { font-size: 12px; color: #f59e0b; font-weight: 600; }
+  .package-price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .package-price { font-size: 20px; font-weight: 700; color: #111827; }
+  .package-original { font-size: 13px; color: #9ca3af; text-decoration: line-through; margin-left: 6px; }
+  .package-discount { font-size: 11px; color: #16a34a; font-weight: 600; margin-left: 6px; }
+  .book-btn {
+    background: #0d6efd; color: white; border: none;
+    border-radius: 8px; padding: 8px 18px;
+    font-size: 13px; font-weight: 600;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .book-btn:hover { background: #0b5ed7; color: white; }
+</style>
+
+<!-- HERO -->
+<div class="packages-hero">
+  <h1>✈️ Travel Packages</h1>
+  <p>All-inclusive bundles with hotel, flight & train — curated just for you</p>
+</div>
+
+<div class="container pb-5">
+
+  <!-- CATEGORY FILTER -->
+  <div class="category-pills">
+    <% const cats = ["All", "Beach", "Mountain", "Heritage", "Adventure", "Pilgrimage", "Honeymoon"]; %>
+    <% cats.forEach(cat => { %>
+      <a href="/packages?category=<%= cat %>"
+         class="category-pill <%= selectedCategory === cat ? 'active' : '' %>">
+        <%= cat %>
+      </a>
+    <% }) %>
+  </div>
+
+  <!-- PACKAGES GRID -->
+  <% if (packages.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fa-solid fa-suitcase-rolling fa-3x text-muted mb-3"></i>
+      <p class="text-muted">No packages found for this category.</p>
+      <a href="/packages" class="btn btn-primary">View All Packages</a>
+    </div>
+  <% } else { %>
+  <div class="row g-4">
+    <% packages.forEach(pkg => { %>
+      <div class="col-md-6 col-lg-4">
+        <div class="package-card">
+          <div class="package-img-wrap">
+            <img src="<%= pkg.image %>" alt="<%= pkg.name %>">
+            <% if (pkg.isPopular) { %><span class="popular-badge">🔥 Popular</span><% } %>
+            <span class="duration-badge"><%= pkg.duration %> Days</span>
+          </div>
+          <div class="package-body">
+            <div class="package-destination">
+              <i class="fa-solid fa-location-dot"></i> <%= pkg.destination %> &nbsp;·&nbsp;
+              <span class="package-rating">★ <%= pkg.rating %></span>
+              &nbsp;·&nbsp; <span style="color:#6b7280"><%= pkg.totalBookings %>+ booked</span>
+            </div>
+            <div class="package-name"><%= pkg.name %></div>
+
+            <div class="includes-icons">
+              <% if (pkg.includes.hotel) { %><span class="inc-badge">🏨 Hotel</span><% } %>
+              <% if (pkg.includes.flight) { %><span class="inc-badge">✈️ Flight</span><% } %>
+              <% if (pkg.includes.train) { %><span class="inc-badge">🚆 Train</span><% } %>
+            </div>
+
+            <div class="package-price-row">
+              <div>
+                <span class="package-price">₹<%= pkg.price.toLocaleString("en-IN") %></span>
+                <% if (pkg.originalPrice) { %>
+                  <span class="package-original">₹<%= pkg.originalPrice.toLocaleString("en-IN") %></span>
+                  <span class="package-discount">
+                    <%= Math.round((1 - pkg.price / pkg.originalPrice) * 100) %>% OFF
+                  </span>
+                <% } %>
+                <div style="font-size:11px; color:#9ca3af;">per person</div>
+              </div>
+              <a href="/packages/<%= pkg._id %>" class="book-btn">View Deal</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+</div>

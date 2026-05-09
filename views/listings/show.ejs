@@ -1,0 +1,529 @@
+<% layout("/layouts/boilerplate") %>
+<%- include('../partials/weather') %>
+    <script>
+        const mapToken = "<%= process.env.MAP_TOKEN %>";
+        const listing = <%- JSON.stringify(listing) %>;
+    </script>
+
+    <body>
+        <div class="row">
+            <div class="col-lg-8 col-md-10 col-sm-12 mx-auto">
+                <div class="mt-3">
+                    <h3 class="listing-title">
+                        <%=listing.title%>
+                    </h3>
+                </div>
+                <div class="card show-card listing-card">
+                    <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing-img">
+                    <div class="listing-card-body mt-3">
+                        <p class="listing-card-text">
+                            <b>Hosted By: </b><i>
+                                <%= listing.owner.username %>
+                            </i>
+                        </p>
+                        <p class="listing-card-text">
+                            <b>Description: </b>
+                            <%=listing.description%>
+                        </p>
+                        <p class="listing-card-text">
+                            <b>Cost: </b>
+                            &#8377;
+                            <%=listing.price.toLocaleString("en-In")%>
+                        </p>
+                        <p class="listing-card-text">
+                            <b>Category:</b>
+                            <%= listing.category %>
+                        </p>
+                        <p class="listing-card-text"><b>Location:&nbsp;&nbsp;</b><i
+                                class="fa-solid fa-location-dot">&nbsp;</i>
+                            <%= listing.location %>
+                        </p>
+                        <p class="listing-card-text"><b>Country:&nbsp;&nbsp;</b><i class="fa-solid fa-globe">&nbsp;</i>
+                            <%= listing.country %>
+                        </p>
+                    </div>
+                </div>
+                <div class="show-btns d-flex flex-column flex-md-row justify-content-center gap-2 gap-md-3">
+                    <form action="/listings/<%=listing._id%>/reservelisting" method="GET">
+                        <button class="btn btn-success reserve-btn">Reserve</button>
+                    </form>
+                </div>
+                <% if(currUser && currUser._id.equals(listing.owner._id)){ %>
+                    <div class="show-btns d-flex flex-column flex-md-row justify-content-center gap-2 gap-md-3 mt-3">
+                        <a href="/listings/<%= listing._id %>/edit" class="btn btn-danger mb-2 mb-md-0">Edit this
+                            Listing</a>
+                        <form action="/listings/<%= listing._id %>?_method=DELETE" method="post">
+                            <button type="submit" class="btn btn-dark">Delete this Listing</button>
+                        </form>
+                    </div>
+                    <%}%>
+                        <% if(currUser){%>
+                            <div class="col-6 offset-3">
+                                <hr>
+                            </div>
+
+                            <div class="mt-3">
+                                <h4>Leave a Review</h4>
+                                <form class="mt-3 needs-validation" novalidate
+                                    action="/listings/<%= listing._id %>/reviews" method="POST">
+                                    <div class="mt-3">
+                                        <label class="form-label" for="rating">Rating</label>
+                                        <fieldset class="starability-slot">
+                                            <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]"
+                                                value="1" checked aria-label="No rating." />
+                                            <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                                            <label for="first-rate1" title="Terrible">1 star</label>
+                                            <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                                            <label for="first-rate2" title="Not good">2 stars</label>
+                                            <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                                            <label for="first-rate3" title="Average">3 stars</label>
+                                            <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                                            <label for="first-rate4" title="Very good">4 stars</label>
+                                            <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                                            <label for="first-rate5" title="Amazing">5 stars</label>
+                                        </fieldset>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="comment">Comments</label>
+                                        <textarea class="form-control" name="review[comment]" id="comment" cols="30"
+                                            rows="5" required></textarea>
+                                        <div class="invalid-feedback">Please add some comments for review</div>
+                                    </div>
+                                    <div
+                                        class="show-btns d-flex flex-column flex-md-row justify-content-center gap-2 gap-md-3">
+                                        <button class="btn btn-dark">Submit</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <% } %>
+
+                                <div class="col-6 offset-3">
+                                    <hr>
+                                </div>
+                                <% if(listing.reviews.length> 0){ %>
+                                    <div class="  mt-3">
+                                        <h4>All Reviews</h4>
+                                        <div class="row justify-content-left">
+                                            <% for (let review of listing.reviews) { %>
+                                                <div class="col-12 col-md-6 col-lg-6 d-flex mt-3">
+                                                    <div class="card mb-1 flex-grow-1">
+                                                        <div
+                                                            class="card-body d-flex flex-column justify-content-between">
+                                                            <div>
+                                                                <h5 class="card-title">
+                                                                    <i class="fa-solid fa-circle-user fa-lg"
+                                                                        style="color: #ff0000;">&nbsp;</i>
+                                                                    <i>
+                                                                        <%= review.author.username %>
+                                                                    </i>
+                                                                </h5>
+                                                                <p class="starability-result card-text"
+                                                                    data-rating=<%=review.rating %>></p>
+                                                                <p class="card-text review-comment">
+                                                                    <%= review.comment %>
+                                                                </p>
+                                                            </div>
+                                                            <% if(currUser && currUser._id.equals(review.author._id)){
+                                                                %>
+                                                                <form
+                                                                    action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE"
+                                                                    method="POST">
+                                                                    <button
+                                                                        class="btn btn-sm btn-danger mt-2">Delete</button>
+                                                                </form>
+                                                                <% } %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 offset-3">
+                                        <hr>
+                                    </div>
+
+                                    <% } %>
+                                        <div class="  mt-3">
+                                            <h4>What this place offers</h4>
+                                            <div class="offers">
+                                                <i class="ri-restaurant-line"><span> Kitchen</span></i>
+                                                <i class="ri-car-fill"><span> Parking</span></i>
+                                                <i class="ri-t-shirt-air-fill"><span> Air conditioning</span></i>
+                                                <i class="ri-tv-2-line"><span> TV</span></i>
+                                                <i class="ri-vidicon-line"><span> Security cameras</span></i>
+                                                <i class="ri-wifi-line"><span> Wifi</span></i>
+                                            </div>
+                                            <div class="d-flex justify-content-center mt-2">
+                                                <button id="offers" type="button" class="btn btn-dark"
+                                                    data-bs-toggle="modal" data-bs-target="#exampleModal">
+                                                    Show all amenities
+                                                </button>
+                                            </div>
+
+                                            <div class="modal fade" id="exampleModal" tabindex="-1"
+                                                aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h1 class="modal-title fs-5" id="exampleModalLabel">What
+                                                                this
+                                                                place offers</h1>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <ul>
+                                                                <h5>Scenic views</h5>
+                                                                <li>Lake view</li>
+                                                                <li>Mountain view</li>
+                                                                <li>Pool view</li>
+                                                                <hr />
+                                                            </ul>
+                                                            <ul>
+                                                                <h5>Bathrooms</h5>
+                                                                <li>Cleaning products</li>
+                                                                <li>Shampoo</li>
+                                                                <li>Hot Water</li>
+                                                                <hr />
+                                                            </ul>
+                                                            <ul>
+                                                                <h5>Bedroom and laundry</h5>
+                                                                <li>Essentials</li>
+                                                                <li>Hangers</li>
+                                                                <li>Bed linen</li>
+                                                                <hr />
+                                                            </ul>
+                                                            <ul>
+                                                                <h5>Entertainment</h5>
+                                                                <li>TV with standard cable/satellite</li>
+                                                                <li>Sound system with Bluetooth and aux</li>
+                                                                <li>Pool table</li>
+                                                                <hr />
+                                                            </ul>
+                                                            <ul>
+                                                                <h5>Outdoor</h5>
+                                                                <li>Patio or balcony</li>
+                                                                <li>Garden</li>
+                                                                <li>Hammock</li>
+                                                                <li>Firepit</li>
+                                                                <li>BBQ grill</li>
+                                                                <hr />
+                                                            </ul>
+                                                            <ul>
+                                                                <h5>Kitchen and dining</h5>
+                                                                <li>Dishes and cutlery</li>
+                                                                <li>Barbecue utensils</li>
+                                                                <li>Dining table</li>
+                                                                <li>Freezer</li>
+                                                                <hr />
+                                                            </ul>
+                                                            <ul>
+                                                                <h5>Locations Features</h5>
+                                                                <li>Waterfront</li>
+                                                                <p>Right next to a body of water</p>
+                                                                <li>Lake access</li>
+                                                                <p>Guests can get to a lake using a path or dock</p>
+                                                                <li>Private entrance</li>
+                                                                <p>Separate street or building entrance</p>
+                                                            </ul>
+                                                            <ul>
+                                                                <h6>and many more...</h6>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="modal-footer d-flex justify-content-center">
+                                                            <button type="button" class="btn btn-danger"
+                                                                data-bs-dismiss="modal">Close</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 offset-3">
+                                            <hr>
+                                        </div>
+
+                                        <div class="  mt-3" id="services">
+                                            <h4>Add-on services</h4>
+                                            <p>
+                                                After booking this home, a trip designer can arrange any of these
+                                                add-on
+                                                services.
+                                            </p>
+                                            <div class="offers">
+                                                <i class="ri-flight-takeoff-fill"><span> Airport Transfer</span></i>
+                                                <i class="ri-goblet-line"><span> Butler</span></i>
+                                                <i class="ri-luggage-cart-fill"><span> Pre-stocking</span></i>
+                                                <i class="ri-hand-sanitizer-fill"><span> Cleaning</span></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 offset-3">
+                                            <hr>
+                                            <%- include('../partials/explore-nearby') %>
+                                        </div>
+
+                                      
+
+
+
+<!-- ── NEARBY HEALTHCARE ── -->
+<div class="mt-3 mb-4" id="nearby-health-section">
+    <h4>🏥 Nearby Hospitals & Doctors</h4>
+    <p class="text-muted" style="font-size:13px;">Based on listing location — <%= listing.location %>, <%= listing.country %></p>
+
+    <!-- Filter tabs -->
+    <div class="d-flex flex-wrap gap-2 mb-3 mt-2" id="health-filters">
+        <button class="btn btn-sm btn-dark health-tab active" data-type="all">All</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="hospital">🏥 Hospitals</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="clinic">🩺 Clinics</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="pharmacy">💊 Pharmacy</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="doctor">👨‍⚕️ General / MBBS</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="orthopaedics">🦴 Ortho</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="cardiology">❤️ Cardio</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="dentist">🦷 Dental</button>
+        <button class="btn btn-sm btn-outline-dark health-tab" data-type="paediatrics">👶 Paediatric</button>
+    </div>
+
+    <!-- Map -->
+    <div id="health-map" style="width:100%;height:380px;border-radius:12px;border:1px solid #ddd;"></div>
+
+    <!-- Loading state -->
+    <div id="health-loading" class="text-center py-4">
+        <div class="spinner-border text-danger" role="status"></div>
+        <p class="mt-2 text-muted">Finding nearby healthcare...</p>
+    </div>
+
+    <!-- Cards -->
+    <div id="health-cards" class="row mt-3 g-3" style="display:none!important;"></div>
+
+    <!-- Empty state -->
+    <div id="health-empty" class="text-center py-3 text-muted" style="display:none;">
+        No results found for this filter near this location.
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+#health-map { z-index: 0; }
+.health-tab.active { background: #212529 !important; color: #fff !important; border-color: #212529 !important; }
+.health-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: transform .2s, box-shadow .2s;
+}
+.health-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+.health-card .hc-type {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #E61E4D;
+    margin-bottom: 4px;
+}
+.health-card .hc-name { font-weight: 700; font-size: 15px; color: #111; margin-bottom: 4px; }
+.health-card .hc-dist { font-size: 12px; color: #888; }
+.health-card .hc-addr { font-size: 12px; color: #666; margin-top: 4px; }
+.health-card .hc-dir {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #E61E4D;
+    text-decoration: none;
+    border: 1px solid #E61E4D;
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+.health-card .hc-dir:hover { background: #E61E4D; color: #fff; }
+</style>
+
+<script>
+(function() {
+    const address = "<%= listing.location %>, <%= listing.country %>";
+    let allPlaces = [];
+    let healthMap = null;
+    let markers = [];
+    let currentType = 'all';
+
+    // Init map with default center India
+    healthMap = L.map('health-map').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(healthMap);
+
+    // Step 1: Geocode address → lat/lng using Nominatim
+    async function geocode(addr) {
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addr)}&format=json&limit=1`;
+        const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+        const data = await res.json();
+        if (!data.length) throw new Error('Location not found');
+        return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+    }
+
+    // Step 2: Fetch nearby healthcare via Overpass API
+    async function fetchHealthcare(lat, lng) {
+        const radius = 5000; // 5km
+        const query = `
+        [out:json][timeout:25];
+        (
+          node["amenity"="hospital"](around:${radius},${lat},${lng});
+          node["amenity"="clinic"](around:${radius},${lat},${lng});
+          node["amenity"="doctors"](around:${radius},${lat},${lng});
+          node["amenity"="pharmacy"](around:${radius},${lat},${lng});
+          node["amenity"="dentist"](around:${radius},${lat},${lng});
+          node["healthcare"="doctor"](around:${radius},${lat},${lng});
+          node["healthcare:speciality"](around:${radius},${lat},${lng});
+          way["amenity"="hospital"](around:${radius},${lat},${lng});
+          way["amenity"="clinic"](around:${radius},${lat},${lng});
+        );
+        out center tags;`;
+        const res = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            body: query
+        });
+        const data = await res.json();
+        return data.elements;
+    }
+
+    // Distance calculation
+    function haversine(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+        return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
+    }
+
+    function getType(tags) {
+        const a = tags.amenity || '';
+        const h = tags.healthcare || '';
+        const s = (tags['healthcare:speciality'] || '').toLowerCase();
+        if (s.includes('ortho')) return 'orthopaedics';
+        if (s.includes('cardio')) return 'cardiology';
+        if (s.includes('paediat') || s.includes('pediatr')) return 'paediatrics';
+        if (a === 'hospital') return 'hospital';
+        if (a === 'clinic') return 'clinic';
+        if (a === 'pharmacy') return 'pharmacy';
+        if (a === 'dentist') return 'dentist';
+        if (a === 'doctors' || h === 'doctor') return 'doctor';
+        return 'clinic';
+    }
+
+    function getIcon(type) {
+        const icons = {
+            hospital: '🏥', clinic: '🩺', pharmacy: '💊',
+            doctor: '👨‍⚕️', orthopaedics: '🦴', cardiology: '❤️',
+            dentist: '🦷', paediatrics: '👶'
+        };
+        return icons[type] || '🏥';
+    }
+
+    function getLabel(type) {
+        const labels = {
+            hospital: 'Hospital', clinic: 'Clinic', pharmacy: 'Pharmacy',
+            doctor: 'General / MBBS', orthopaedics: 'Orthopaedic',
+            cardiology: 'Cardiology', dentist: 'Dental', paediatrics: 'Paediatric'
+        };
+        return labels[type] || type;
+    }
+
+    function renderCards(places) {
+        const container = document.getElementById('health-cards');
+        const empty = document.getElementById('health-empty');
+        container.innerHTML = '';
+        const filtered = currentType === 'all' ? places : places.filter(p => p.type === currentType);
+        if (!filtered.length) {
+            container.style.display = 'none';
+            empty.style.display = 'block';
+            return;
+        }
+        empty.style.display = 'none';
+        container.style.removeProperty('display');
+        filtered.slice(0, 12).forEach(p => {
+            const name = p.tags.name || 'Unnamed Facility';
+            const addr = [p.tags['addr:street'], p.tags['addr:city']].filter(Boolean).join(', ') || 'Address not available';
+            const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+            container.innerHTML += `
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="health-card">
+                    <div class="hc-type">${getIcon(p.type)} ${getLabel(p.type)}</div>
+                    <div class="hc-name">${name}</div>
+                    <div class="hc-dist">📍 ${p.dist} km away</div>
+                    <div class="hc-addr">${addr}</div>
+                    <a class="hc-dir" href="${gmaps}" target="_blank">Get Directions →</a>
+                </div>
+            </div>`;
+        });
+    }
+
+    function renderMarkers(places, centerLat, centerLng) {
+        markers.forEach(m => healthMap.removeLayer(m));
+        markers = [];
+        const filtered = currentType === 'all' ? places : places.filter(p => p.type === currentType);
+
+        // Center pin
+        const centerIcon = L.divIcon({ html: '📌', className: '', iconSize: [28, 28] });
+        const cm = L.marker([centerLat, centerLng], { icon: centerIcon })
+            .addTo(healthMap).bindPopup('<b>This Listing</b>');
+        markers.push(cm);
+
+        filtered.forEach(p => {
+            const icon = L.divIcon({ html: getIcon(p.type), className: '', iconSize: [24, 24] });
+            const name = p.tags.name || 'Unnamed';
+            const m = L.marker([p.lat, p.lng], { icon })
+                .addTo(healthMap)
+                .bindPopup(`<b>${name}</b><br>${getLabel(p.type)}<br>${p.dist} km away`);
+            markers.push(m);
+        });
+    }
+
+    // Filter tab click
+    document.querySelectorAll('.health-tab').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.health-tab').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentType = this.dataset.type;
+            renderCards(allPlaces);
+            if (window._healthCenter) renderMarkers(allPlaces, window._healthCenter.lat, window._healthCenter.lng);
+        });
+    });
+
+    // Main init
+    async function init() {
+        try {
+            const { lat, lng } = await geocode(address);
+            window._healthCenter = { lat, lng };
+            healthMap.setView([lat, lng], 14);
+
+            const elements = await fetchHealthcare(lat, lng);
+            allPlaces = elements
+                .filter(e => e.tags && e.tags.name)
+                .map(e => ({
+                    lat: e.lat || e.center?.lat,
+                    lng: e.lon || e.center?.lon,
+                    tags: e.tags,
+                    type: getType(e.tags),
+                    dist: haversine(lat, lng, e.lat || e.center?.lat, e.lon || e.center?.lon)
+                }))
+                .filter(p => p.lat && p.lng)
+                .sort((a, b) => a.dist - b.dist);
+
+            document.getElementById('health-loading').style.display = 'none';
+            renderCards(allPlaces);
+            renderMarkers(allPlaces, lat, lng);
+        } catch(err) {
+            document.getElementById('health-loading').innerHTML =
+                '<p class="text-muted text-center">Could not load nearby healthcare for this location.</p>';
+        }
+    }
+
+    init();
+})();
+</script>
+            </div>
+        </div>
+        <script src="/js/map.js"></script>
+    </body>

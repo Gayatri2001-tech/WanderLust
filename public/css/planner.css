@@ -1,0 +1,203 @@
+/* ============================================
+   WanderLust Travel Planner — planner.css
+   Add @import or <link> in boilerplate.ejs
+   ============================================ */
+
+.planner-wrapper {
+  max-width: 860px;
+  margin: 2rem auto;
+  padding: 0 1rem 4rem;
+  font-family: inherit;
+}
+
+/* Hero */
+.planner-hero { text-align: center; margin-bottom: 1.5rem; }
+.planner-title { font-size: 2rem; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+.planner-sub { font-size: 0.9rem; color: #666; }
+
+/* Filter row */
+.filter-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.filter-btn {
+  font-size: 13px; padding: 6px 14px; border-radius: 20px;
+  border: 1.5px solid #ddd; background: #fff; color: #555;
+  cursor: pointer; transition: all .15s;
+}
+.filter-btn:hover { border-color: #534AB7; color: #534AB7; }
+.filter-btn.active { background: #534AB7; color: #fff; border-color: #534AB7; }
+
+/* City grid */
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px; margin-bottom: 1.2rem;
+}
+.city-card {
+  background: #fff; border: 1.5px solid #eee;
+  border-radius: 12px; padding: 14px 10px;
+  text-align: center; cursor: pointer; transition: all .2s;
+}
+.city-card:hover { border-color: #534AB7; box-shadow: 0 4px 12px rgba(83,74,183,.12); transform: translateY(-2px); }
+.city-card.selected { border: 2.5px solid #534AB7; background: #EEEDFE; }
+.city-card .icon { font-size: 26px; margin-bottom: 6px; }
+.city-card .name { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+.city-card .tag { font-size: 10px; color: #888; margin-top: 2px; }
+.budget-pill {
+  font-size: 10px; padding: 2px 8px; border-radius: 10px;
+  display: inline-block; margin-top: 5px; font-weight: 500;
+}
+.budget-low { background: #E1F5EE; color: #0F6E56; }
+.budget-mid { background: #FAEEDA; color: #854F0B; }
+.budget-high { background: #FBEAF0; color: #72243E; }
+
+/* Controls */
+.controls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+.ctrl-box { background: #f8f8fc; border-radius: 10px; padding: 12px 16px; }
+.ctrl-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+.ctrl-val { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-top: 4px; }
+.planner-range { width: 100%; accent-color: #534AB7; }
+.planner-select {
+  width: 100%; padding: 6px 8px; border-radius: 8px;
+  border: 1.5px solid #ddd; font-size: 13px; background: #fff; color: #333;
+}
+
+/* Budget type buttons */
+.budget-type-row { display: flex; gap: 8px; }
+.btype-btn {
+  flex: 1; padding: 8px; font-size: 13px; font-weight: 500;
+  border-radius: 8px; border: 1.5px solid #ddd;
+  background: #fff; color: #666; cursor: pointer; text-align: center; transition: all .15s;
+}
+.btype-btn.active { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+
+/* Generate button */
+.gen-btn {
+  display: block; width: 100%; padding: 14px;
+  background: #534AB7; color: #fff; border: none;
+  border-radius: 10px; font-size: 15px; font-weight: 600;
+  cursor: pointer; margin-bottom: 2rem; transition: opacity .15s;
+}
+.gen-btn:hover { opacity: .88; }
+.gen-btn:disabled { opacity: .45; cursor: default; }
+
+/* Loader */
+.planner-loader { text-align: center; padding: 2rem; color: #888; display: none; }
+.spinner {
+  display: inline-block; width: 20px; height: 20px;
+  border: 2.5px solid #ddd; border-top-color: #534AB7;
+  border-radius: 50%; animation: spin .8s linear infinite;
+  margin-right: 8px; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Result */
+.result-header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;
+}
+.result-title { font-size: 1.3rem; font-weight: 700; color: #1a1a2e; }
+.header-actions { display: flex; gap: 6px; }
+.action-btn {
+  font-size: 12px; padding: 6px 12px; border-radius: 8px;
+  border: 1.5px solid #ddd; background: #fff; color: #555; cursor: pointer; transition: all .15s;
+}
+.action-btn:hover { background: #f5f5f5; border-color: #999; }
+
+/* Share modal */
+.share-modal {
+  background: #f8f8fc; border: 1.5px solid #e0e0f0;
+  border-radius: 12px; padding: 16px; margin-bottom: 1.2rem;
+}
+.share-modal h3 { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-bottom: 10px; }
+.share-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.share-opt {
+  padding: 12px; background: #fff; border: 1.5px solid #eee;
+  border-radius: 10px; text-align: center; cursor: pointer; transition: all .15s;
+}
+.share-opt:hover { border-color: #534AB7; }
+.share-opt .s-icon { font-size: 20px; margin-bottom: 4px; }
+.share-opt .s-label { font-size: 12px; font-weight: 600; color: #1a1a2e; }
+.share-opt .s-sub { font-size: 10px; color: #888; }
+.copied-toast {
+  margin-top: 8px; text-align: center; padding: 8px;
+  background: #E1F5EE; border-radius: 8px;
+  color: #0F6E56; font-size: 12px; font-weight: 500;
+}
+
+/* Budget summary */
+.budget-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.2rem; }
+.bsum-card { background: #f8f8fc; border-radius: 10px; padding: 12px 14px; }
+.bsum-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.bsum-val { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+.bsum-note { font-size: 10px; color: #888; margin-top: 2px; }
+
+/* Hotels */
+.hotels-section { margin-bottom: 1.2rem; }
+.section-title { font-size: 15px; font-weight: 600; color: #1a1a2e; margin-bottom: 10px; }
+.hotel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.hotel-card { background: #fff; border: 1.5px solid #eee; border-radius: 10px; padding: 12px 14px; }
+.hotel-name { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-bottom: 2px; }
+.hotel-stars { font-size: 11px; color: #BA7517; margin-bottom: 2px; }
+.hotel-price { font-size: 11px; color: #666; }
+.hotel-tag { font-size: 10px; padding: 3px 8px; border-radius: 10px; display: inline-block; margin-top: 5px; }
+
+/* Day cards */
+.day-card { background: #fff; border: 1.5px solid #eee; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+.day-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #f0f0f0; }
+.day-num { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.day-title { font-size: 14px; font-weight: 600; color: #1a1a2e; }
+.day-sub { font-size: 11px; color: #888; margin-top: 2px; }
+.activities { padding: 12px 16px; display: grid; gap: 10px; }
+.activity { display: flex; align-items: flex-start; gap: 10px; }
+.time-b { font-size: 10px; color: #aaa; min-width: 56px; padding-top: 3px; text-transform: uppercase; letter-spacing: .3px; }
+.act-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.act-text { font-size: 13px; color: #333; line-height: 1.4; font-weight: 500; }
+.act-note { font-size: 11px; color: #888; margin-top: 2px; }
+
+/* Tips */
+.tips-section { background: #E1F5EE; border-radius: 10px; padding: 14px 16px; margin-top: 1rem; }
+.tips-title { font-size: 13px; font-weight: 700; color: #0F6E56; margin-bottom: 8px; }
+.tip-item { font-size: 12px; color: #085041; margin-bottom: 4px; display: flex; gap: 6px; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .controls-row { grid-template-columns: 1fr; }
+  .budget-summary { grid-template-columns: 1fr 1fr; }
+  .city-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .share-options { grid-template-columns: 1fr 1fr; }
+}
+.bp-insights{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:18px 0 16px;
+}
+
+.bp-insight-card{
+  background:white;
+  border:1px solid #eef2f7;
+  border-radius:14px;
+  padding:14px 16px;
+}
+
+.bp-insight-label{
+  display:block;
+  font-size:.75rem;
+  color:#888;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  letter-spacing:.6px;
+}
+
+.bp-insight-value{
+  font-size:1rem;
+  font-weight:800;
+  color:#1a1a2e;
+}
+
+@media (max-width:540px){
+  .bp-insights{
+    grid-template-columns:1fr;
+  }
+}

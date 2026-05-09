@@ -1,0 +1,188 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .pkg-hero {
+    position: relative;
+    height: 380px;
+    overflow: hidden;
+    border-radius: 0 0 2rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .pkg-hero img { width: 100%; height: 100%; object-fit: cover; }
+  .pkg-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 60%);
+    display: flex; align-items: flex-end;
+    padding: 2rem;
+    color: white;
+  }
+  .pkg-hero-overlay h1 { font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+  .pkg-hero-overlay p { color: #cbd5e1; font-size: 14px; }
+
+  .info-card {
+    background: white; border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    padding: 1.5rem; margin-bottom: 1.5rem;
+  }
+  .info-card h5 { font-weight: 700; margin-bottom: 1rem; font-size: 16px; }
+
+  .includes-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .inc-item {
+    display: flex; align-items: center; gap: 8px;
+    background: #eff6ff; border-radius: 10px;
+    padding: 10px 16px; font-size: 13px;
+    font-weight: 600; color: #1d4ed8;
+    border: 1px solid #dbeafe;
+  }
+  .inc-item i { font-size: 18px; }
+
+  .highlight-list { list-style: none; padding: 0; margin: 0; }
+  .highlight-list li {
+    padding: 8px 0; border-bottom: 1px solid #f3f4f6;
+    font-size: 14px; color: #374151;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .highlight-list li:last-child { border-bottom: none; }
+  .highlight-list li::before {
+    content: "✓"; color: #16a34a;
+    font-weight: 700; font-size: 14px;
+  }
+
+  .booking-card {
+    background: white; border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    padding: 1.5rem; position: sticky; top: 20px;
+  }
+  .price-display { font-size: 28px; font-weight: 700; color: #111827; }
+  .price-original { font-size: 15px; color: #9ca3af; text-decoration: line-through; }
+  .price-discount { font-size: 13px; color: #16a34a; font-weight: 600; }
+  .total-price {
+    background: #f0fdf4; border: 1px solid #bbf7d0;
+    border-radius: 10px; padding: 12px;
+    font-size: 15px; font-weight: 700; color: #15803d;
+    text-align: center; margin: 1rem 0;
+  }
+  .book-now-btn {
+    width: 100%; padding: 14px;
+    background: #0d6efd; color: white;
+    border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .book-now-btn:hover { background: #0b5ed7; }
+</style>
+
+<!-- HERO -->
+<div class="pkg-hero">
+  <img src="<%= pkg.image %>" alt="<%= pkg.name %>">
+  <div class="pkg-hero-overlay">
+    <div>
+      <h1><%= pkg.name %></h1>
+      <p>
+        <i class="fa-solid fa-location-dot"></i> <%= pkg.destination %> &nbsp;·&nbsp;
+        <%= pkg.duration %> Days &nbsp;·&nbsp;
+        ★ <%= pkg.rating %> &nbsp;·&nbsp;
+        <%= pkg.totalBookings %>+ bookings
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4">
+
+    <!-- LEFT COLUMN -->
+    <div class="col-lg-8">
+
+      <!-- DESCRIPTION -->
+      <div class="info-card">
+        <h5>About this Package</h5>
+        <p style="color:#6b7280; font-size:14px; line-height:1.7;"><%= pkg.description %></p>
+      </div>
+
+      <!-- INCLUDES -->
+      <div class="info-card">
+        <h5>What's Included</h5>
+        <div class="includes-row">
+          <% if (pkg.includes.hotel) { %>
+          <div class="inc-item"><i class="fa-solid fa-hotel"></i> Hotel Stay</div>
+          <% } %>
+          <% if (pkg.includes.flight) { %>
+          <div class="inc-item"><i class="fa-solid fa-plane"></i> Flights</div>
+          <% } %>
+          <% if (pkg.includes.train) { %>
+          <div class="inc-item"><i class="fa-solid fa-train"></i> Train Tickets</div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- HIGHLIGHTS -->
+      <div class="info-card">
+        <h5>Package Highlights</h5>
+        <ul class="highlight-list">
+          <% pkg.highlights.forEach(h => { %>
+            <li><%= h %></li>
+          <% }) %>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN — BOOKING CARD -->
+    <div class="col-lg-4">
+      <div class="booking-card">
+        <div class="mb-2">
+          <span class="price-display">₹<%= pkg.price.toLocaleString("en-IN") %></span>
+          <% if (pkg.originalPrice) { %>
+            <span class="price-original ms-2">₹<%= pkg.originalPrice.toLocaleString("en-IN") %></span>
+            <span class="price-discount ms-1">
+              (<%= Math.round((1 - pkg.price / pkg.originalPrice) * 100) %>% OFF)
+            </span>
+          <% } %>
+          <div style="font-size:12px; color:#9ca3af;">per person</div>
+        </div>
+
+        <form action="/packages/<%= pkg._id %>/book" method="POST">
+          <div class="mb-3">
+            <label class="form-label" style="font-size:13px; font-weight:600;">Travel Date</label>
+            <input type="date" name="travelDate" class="form-control"
+              min="<%= new Date().toISOString().split('T')[0] %>" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" style="font-size:13px; font-weight:600;">Travelers</label>
+            <select name="travelers" class="form-control" id="travelersSelect" onchange="updateTotal()">
+              <% for(let i = 1; i <= 10; i++) { %>
+                <option value="<%= i %>"><%= i %> Traveler<%= i > 1 ? 's' : '' %></option>
+              <% } %>
+            </select>
+          </div>
+
+          <div class="total-price" id="totalDisplay">
+            Total: ₹<%= pkg.price.toLocaleString("en-IN") %>
+          </div>
+
+          <button type="submit" class="book-now-btn">
+            <i class="fa-solid fa-bolt"></i> Book This Package
+          </button>
+        </form>
+
+        <p style="font-size:11px; color:#9ca3af; text-align:center; margin-top:10px;">
+          <i class="fa-solid fa-shield-halved" style="color:#16a34a;"></i>
+          Free cancellation · Secure payment
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const pricePerPerson = <%= pkg.price %>;
+  function updateTotal() {
+    const travelers = document.getElementById("travelersSelect").value;
+    const total = pricePerPerson * travelers;
+    document.getElementById("totalDisplay").textContent =
+      "Total: ₹" + total.toLocaleString("en-IN");
+  }
+</script>

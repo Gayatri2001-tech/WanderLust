@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Flights</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .flight-card {
+      border: 1px solid #ddd;
+      background: #fff;
+      margin: 15px auto;
+      padding: 15px;
+      max-width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+
+    .flight-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .flight-card h3 {
+      margin: 0 0 10px;
+      color: #333;
+    }
+
+    .flight-card p {
+      color: #555;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .book-btn {
+      width: 100%;
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .book-btn:hover {
+      background: #0056b3;
+    }
+
+    .label {
+      font-weight: bold;
+      color: #222;
+    }
+
+    .search-box {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.search-box select,
+.search-box input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.search-box button {
+  padding: 10px 15px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.search-box input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.search-box button {
+  padding: 10px 15px;
+  background: green;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+  </style>
+
+</head>
+
+<body>
+
+<h2>✈ Flights</h2>
+
+<!-- <form action="/flights" method="GET" class="search-box">
+
+  <input type="text" name="from" placeholder="From (e.g. Mumbai)" />
+
+  <input type="text" name="to" placeholder="To (e.g. Delhi)" />
+
+  <input type="date" name="date" />
+
+  <button type="submit">Search</button>
+
+</form> -->
+<form action="/flights" method="GET" class="search-box">
+
+  <!-- FROM -->
+  <select name="from" required >
+    <option value="" disabled selected>From Airport</option>
+    <option value="AMQ">Pattimura (AMQ)</option>
+    <option value="CGK">Soekarno-Hatta (CGK)</option>
+    <option value="DEL">Delhi (DEL)</option>
+    <option value="BOM">Mumbai (BOM)</option>
+    <option value="BLR">Bangalore (BLR)</option>
+    <option value="Bkk">Suvarnabhumi International (BKK)</option>
+  </select>
+
+  <!-- TO -->
+  <select name="to" required>
+     <option value="" disabled selected>To Airport</option>
+    <option value="AMQ">Pattimura (AMQ)</option>
+    <option value="CGK">Soekarno-Hatta (CGK)</option>
+    <option value="DEL">Delhi (DEL)</option>
+    <option value="BOM">Mumbai (BOM)</option>
+    <option value="BLR">Bangalore (BLR)</option>
+    <option value="PVG">Shanghai Pudong International (PVG)</option>
+  </select>
+
+  <!-- DATE -->
+  <input type="date" name="date" />
+
+  <button type="submit">Search</button>
+
+</form>
+<% flights.forEach(f => { %>
+
+  <div class="flight-card">
+
+    <h3><%= f.airline.name %></h3>
+
+    <p>
+      <span class="label">From:</span>
+      <%= f.departure.airport %> (<%= f.departure.iata || "N/A" %>)
+    </p>
+
+    <p>
+      <span class="label">To:</span>
+      <%= f.arrival.airport %> (<%= f.arrival.iata || "N/A" %>)
+    </p>
+
+    <p>
+      <span class="label">Departure:</span>
+      <%= f.departure.scheduled || "Not Available" %>
+    </p>
+
+    <p>
+      <span class="label">Arrival:</span>
+      <%= f.arrival.scheduled || "Not Available" %>
+    </p>
+
+    <p>
+      <span class="label">Status:</span>
+      <%= f.flight_status || "Unknown" %>
+    </p>
+
+    <form action="/bookings" method="POST">
+      <input type="hidden" name="title" value="<%= f.airline.name %>">
+      <input type="hidden" name="price" value="4000">
+      <input type="hidden" name="type" value="flight">
+      
+
+      <button class="book-btn">Book Flight</button>
+    </form>
+
+  </div>
+
+<% }) %>
+
+</body>
+</html>

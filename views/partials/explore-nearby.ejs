@@ -1,0 +1,485 @@
+
+
+<div class="col-6 offset-3"><hr></div>
+
+<div class="mt-3 mb-5" id="explore-nearby">
+
+    <div class="en-header mb-3">
+        <h4 class="en-title">🧭 Explore Nearby</h4>
+        <p class="en-sub">Tap a category to discover what's around <strong><%= listing.location %></strong></p>
+    </div>
+
+    <!-- Category cards -->
+    <div class="en-category-grid" id="en-categories">
+        <div class="en-cat-card" data-cat="food">
+            <div class="en-cat-icon">🍽️</div>
+            <div class="en-cat-label">Food & Dining</div>
+            <div class="en-cat-sub">Restaurants, cafes, street food</div>
+            <div class="en-cat-arrow">›</div>
+        </div>
+        <div class="en-cat-card" data-cat="shopping">
+            <div class="en-cat-icon">🛍️</div>
+            <div class="en-cat-label">Shopping</div>
+            <div class="en-cat-sub">Malls, markets, local shops</div>
+            <div class="en-cat-arrow">›</div>
+        </div>
+        <div class="en-cat-card" data-cat="hospital">
+            <div class="en-cat-icon">🏥</div>
+            <div class="en-cat-label">Hospitals & Doctors</div>
+            <div class="en-cat-sub">Clinics, specialists, pharmacy</div>
+            <div class="en-cat-arrow">›</div>
+        </div>
+        <div class="en-cat-card" data-cat="transport">
+            <div class="en-cat-icon">🚌</div>
+            <div class="en-cat-label">Transport</div>
+            <div class="en-cat-sub">Bus stops, trains, airports</div>
+            <div class="en-cat-arrow">›</div>
+        </div>
+        <div class="en-cat-card" data-cat="attraction">
+            <div class="en-cat-icon">🎡</div>
+            <div class="en-cat-label">Attractions</div>
+            <div class="en-cat-sub">Parks, temples, museums</div>
+            <div class="en-cat-arrow">›</div>
+        </div>
+        <div class="en-cat-card" data-cat="bank">
+            <div class="en-cat-icon">🏧</div>
+            <div class="en-cat-label">Banks & ATMs</div>
+            <div class="en-cat-sub">ATMs, banks, money exchange</div>
+            <div class="en-cat-arrow">›</div>
+        </div>
+    </div>
+
+    <!-- Expanded panel -->
+    <div id="en-panel" style="display:none;" class="mt-4">
+        <div class="en-panel-header">
+            <div class="en-panel-title" id="en-panel-title"></div>
+            <button class="en-close-btn" id="en-close-btn">✕ Close</button>
+        </div>
+        <div class="en-spec-chips" id="en-spec-chips"></div>
+        <div id="en-loading" class="en-loading-box">
+            <div class="spinner-border text-danger spinner-border-sm" role="status"></div>
+            <span class="ms-2 text-muted">Finding places nearby...</span>
+        </div>
+        <div class="en-results-grid" id="en-results"></div>
+        <div id="en-empty" class="en-empty-box" style="display:none;">
+            😕 Nothing found nearby for this filter. Try a different category.
+        </div>
+    </div>
+</div>
+
+<style>
+.en-title{font-size:20px;font-weight:800;color:#111;margin-bottom:4px}
+.en-sub{font-size:13.5px;color:#888;margin:0}
+.en-category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:600px){.en-category-grid{grid-template-columns:repeat(2,1fr)}}
+.en-cat-card{position:relative;background:#fff;border:1.5px solid #eee;border-radius:16px;padding:20px 16px 16px;cursor:pointer;transition:all .22s ease;user-select:none}
+.en-cat-card:hover,.en-cat-card.active{border-color:#E61E4D;box-shadow:0 6px 24px rgba(230,30,77,.12);transform:translateY(-2px)}
+.en-cat-card.active{background:#fff8f9}
+.en-cat-icon{font-size:28px;margin-bottom:8px}
+.en-cat-label{font-size:14px;font-weight:800;color:#111;margin-bottom:2px}
+.en-cat-sub{font-size:11.5px;color:#aaa}
+.en-cat-arrow{position:absolute;top:16px;right:16px;font-size:20px;color:#ddd;transition:color .2s,transform .2s}
+.en-cat-card.active .en-cat-arrow,.en-cat-card:hover .en-cat-arrow{color:#E61E4D;transform:rotate(90deg)}
+.en-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.en-panel-title{font-size:17px;font-weight:800;color:#111}
+.en-close-btn{background:none;border:1px solid #ddd;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:#666;cursor:pointer;transition:all .15s}
+.en-close-btn:hover{border-color:#E61E4D;color:#E61E4D}
+.en-spec-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;min-height:10px}
+.en-chip{background:#f5f5f5;border:1px solid #e8e8e8;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:600;color:#555;cursor:pointer;transition:all .15s}
+.en-chip:hover,.en-chip.active{background:#E61E4D;border-color:#E61E4D;color:#fff}
+.en-loading-box{display:flex;align-items:center;padding:28px 0;font-size:14px}
+.en-results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:768px){.en-results-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.en-results-grid{grid-template-columns:1fr}}
+.en-place-card{border-radius:14px;overflow:hidden;border:1px solid #eee;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+.en-place-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.en-place-img{width:100%;height:140px;object-fit:cover;background:#f0f0f0}
+.en-place-body{padding:12px 14px;flex:1;display:flex;flex-direction:column}
+.en-place-type{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#E61E4D;margin-bottom:3px}
+.en-place-name{font-size:14px;font-weight:800;color:#111;margin-bottom:4px;line-height:1.3}
+.en-place-dist{font-size:11.5px;color:#999;margin-bottom:6px}
+.en-spec-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;flex:1}
+.en-spec-tag{background:#f5f5f5;border-radius:6px;padding:2px 8px;font-size:10.5px;font-weight:600;color:#555}
+.en-dir-btn{display:block;text-align:center;background:#111;color:#fff;border-radius:8px;padding:7px 0;font-size:12px;font-weight:700;text-decoration:none;transition:background .15s;margin-top:auto}
+.en-dir-btn:hover{background:#E61E4D;color:#fff;text-decoration:none}
+.en-empty-box{text-align:center;padding:36px;color:#aaa;font-size:14px;background:#fafafa;border-radius:12px;border:1px dashed #ddd}
+</style>
+
+<script>
+(function () {
+    var LISTING_ADDR = "<%= listing.location %>, <%= listing.country %>";
+    var _coords = null;
+    var _allPlaces = [];
+    var _activeFilter = 'all';
+    var _activeCat = null;
+
+    var CAT_CONFIG = {
+        food: {
+            label: '🍽️ Food & Dining',
+            tags: [
+                ['amenity','restaurant'],['amenity','cafe'],['amenity','fast_food'],
+                ['amenity','food_court'],['amenity','bar'],['amenity','pub'],
+                ['amenity','ice_cream'],['amenity','bakery']
+            ],
+            specs: ['All','Restaurant','Cafe','Fast Food','Bar','Pub','Bakery'],
+            getSpec: function(t) {
+                var map = {restaurant:'Restaurant',cafe:'Cafe',fast_food:'Fast Food',
+                    bar:'Bar',pub:'Pub',ice_cream:'Ice Cream',bakery:'Bakery',food_court:'Food Court'};
+                return map[t.amenity] || 'Restaurant';
+            },
+            getExtras: function(t) {
+                var e = [];
+                if(t.cuisine) e = e.concat(t.cuisine.split(';').map(function(s){return s.trim();}));
+                if(t['diet:vegetarian']==='yes') e.push('Vegetarian');
+                if(t['diet:vegan']==='yes') e.push('Vegan');
+                return e.slice(0,3);
+            },
+            getImg: function(t) {
+                var imgs = {restaurant:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&q=70',
+                    cafe:'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&q=70',
+                    fast_food:'https://images.unsplash.com/photo-1586816001966-79b736744398?w=400&q=70',
+                    bar:'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&q=70',
+                    pub:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=70',
+                    bakery:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=70',
+                    ice_cream:'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=400&q=70'};
+                return imgs[t.amenity] || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=70';
+            }
+        },
+        shopping: {
+            label: '🛍️ Shopping',
+            tags: [
+                ['shop','mall'],['shop','supermarket'],['shop','clothes'],
+                ['shop','electronics'],['shop','market'],['shop','convenience'],
+                ['shop','department_store'],['amenity','marketplace'],
+                ['shop','jewelry'],['shop','shoes'],['shop','mobile_phone']
+            ],
+            specs: ['All','Mall','Supermarket','Clothes','Electronics','Market','Convenience'],
+            getSpec: function(t) {
+                var map = {mall:'Mall',supermarket:'Supermarket',clothes:'Clothes',
+                    electronics:'Electronics',market:'Market',convenience:'Convenience',
+                    department_store:'Department Store',marketplace:'Marketplace',
+                    jewelry:'Jewelry',shoes:'Shoes',mobile_phone:'Mobile Shop'};
+                return map[t.shop] || map[t.amenity] || 'Shop';
+            },
+            getExtras: function(t) {
+                var e = [];
+                if(t.brand) e.push(t.brand);
+                if(t.opening_hours && t.opening_hours.indexOf('24/7')>-1) e.push('Open 24/7');
+                return e.slice(0,2);
+            },
+            getImg: function(t) {
+                var imgs = {mall:'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=400&q=70',
+                    supermarket:'https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=400&q=70',
+                    clothes:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&q=70',
+                    electronics:'https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=400&q=70',
+                    market:'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=400&q=70',
+                    convenience:'https://images.unsplash.com/photo-1604719312566-8912e9c8a213?w=400&q=70',
+                    jewelry:'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=70',
+                    shoes:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=70',
+                    mobile_phone:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=70'};
+                return imgs[t.shop] || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=400&q=70';
+            }
+        },
+        hospital: {
+            label: '🏥 Hospitals & Doctors',
+            tags: [
+                ['amenity','hospital'],['amenity','clinic'],['amenity','doctors'],
+                ['amenity','pharmacy'],['amenity','dentist'],
+                ['healthcare','doctor'],['healthcare','hospital'],['healthcare','clinic']
+            ],
+            specs: ['All','Hospital','Clinic','Doctors','Pharmacy','Dentist','Ortho','Cardio','Paediatric'],
+            getSpec: function(t) {
+                var s = (t['healthcare:speciality']||'').toLowerCase();
+                if(s.indexOf('ortho')>-1) return 'Ortho';
+                if(s.indexOf('cardio')>-1) return 'Cardio';
+                if(s.indexOf('paediat')>-1||s.indexOf('pediatr')>-1) return 'Paediatric';
+                var map = {hospital:'Hospital',clinic:'Clinic',doctors:'Doctors',pharmacy:'Pharmacy',dentist:'Dentist'};
+                return map[t.amenity] || map[t.healthcare] || 'Clinic';
+            },
+            getExtras: function(t) {
+                var e = [];
+                if(t['healthcare:speciality']) e = e.concat(t['healthcare:speciality'].split(';').map(function(s){return s.trim();}));
+                if(t.emergency==='yes') e.push('🚨 Emergency');
+                if(t.opening_hours && t.opening_hours.indexOf('24/7')>-1) e.push('Open 24/7');
+                return e.slice(0,3);
+            },
+            getImg: function(t) {
+                var imgs = {hospital:'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=400&q=70',
+                    clinic:'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=400&q=70',
+                    doctors:'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=70',
+                    pharmacy:'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=70',
+                    dentist:'https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&q=70'};
+                return imgs[t.amenity] || imgs[t.healthcare] || 'https://images.unsplash.com/photo-1516549655169-df83a0774514?w=400&q=70';
+            }
+        },
+        transport: {
+            label: '🚌 Transport',
+            tags: [
+                ['amenity','bus_station'],['highway','bus_stop'],
+                ['railway','station'],['railway','halt'],
+                ['aeroway','terminal'],['amenity','taxi'],['amenity','fuel']
+            ],
+            specs: ['All','Bus','Train','Airport','Taxi','Fuel'],
+            getSpec: function(t) {
+                if(t.amenity==='bus_station'||t.highway==='bus_stop') return 'Bus';
+                if(t.railway) return 'Train';
+                if(t.aeroway) return 'Airport';
+                if(t.amenity==='taxi') return 'Taxi';
+                if(t.amenity==='fuel') return 'Fuel';
+                return 'Transport';
+            },
+            getExtras: function(t) {
+                var e = [];
+                if(t.network) e.push(t.network);
+                if(t.operator) e.push(t.operator);
+                return e.slice(0,2);
+            },
+            getImg: function(t) {
+                var imgs = {bus_station:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=400&q=70',
+                    bus_stop:'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=400&q=70',
+                    station:'https://images.unsplash.com/photo-1474487548417-781cb6d646b3?w=400&q=70',
+                    terminal:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&q=70',
+                    taxi:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=70',
+                    fuel:'https://images.unsplash.com/photo-1545262810-77515befe149?w=400&q=70'};
+                return imgs[t.amenity]||imgs[t.railway]||imgs[t.highway]||'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=400&q=70';
+            }
+        },
+        attraction: {
+            label: '🎡 Attractions',
+            tags: [
+                ['tourism','attraction'],['tourism','museum'],['tourism','viewpoint'],
+                ['amenity','place_of_worship'],['leisure','park'],
+                ['tourism','theme_park'],['leisure','garden'],
+                ['tourism','zoo'],['amenity','cinema']
+            ],
+            specs: ['All','Attraction','Museum','Park','Temple/Church','Viewpoint','Cinema','Zoo'],
+            getSpec: function(t) {
+                if(t.amenity==='place_of_worship') return 'Temple/Church';
+                if(t.leisure==='park'||t.leisure==='garden') return 'Park';
+                if(t.amenity==='cinema') return 'Cinema';
+                var map = {attraction:'Attraction',museum:'Museum',viewpoint:'Viewpoint',theme_park:'Theme Park',zoo:'Zoo'};
+                return map[t.tourism]||'Attraction';
+            },
+            getExtras: function(t) {
+                var e = [];
+                if(t.religion) e.push(t.religion);
+                if(t.opening_hours) e.push(t.opening_hours.slice(0,12));
+                return e.slice(0,2);
+            },
+            getImg: function(t) {
+                if(t.amenity==='place_of_worship') return 'https://images.unsplash.com/photo-1609953400685-4f3e7d1f4212?w=400&q=70';
+                if(t.leisure==='park'||t.leisure==='garden') return 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400&q=70';
+                if(t.amenity==='cinema') return 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=70';
+                var imgs = {attraction:'https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=400&q=70',
+                    museum:'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=400&q=70',
+                    viewpoint:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=70',
+                    theme_park:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=400&q=70',
+                    zoo:'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=400&q=70'};
+                return imgs[t.tourism]||'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400&q=70';
+            }
+        },
+        bank: {
+            label: '🏧 Banks & ATMs',
+            tags: [
+                ['amenity','bank'],['amenity','atm'],
+                ['amenity','bureau_de_change'],['amenity','money_transfer']
+            ],
+            specs: ['All','Bank','ATM','Money Exchange'],
+            getSpec: function(t) {
+                var map = {bank:'Bank',atm:'ATM',bureau_de_change:'Money Exchange',money_transfer:'Money Transfer'};
+                return map[t.amenity]||'Bank';
+            },
+            getExtras: function(t) {
+                var e = [];
+                if(t.operator) e.push(t.operator);
+                if(t.brand) e.push(t.brand);
+                if(t.opening_hours && t.opening_hours.indexOf('24/7')>-1) e.push('Open 24/7');
+                return e.slice(0,2);
+            },
+            getImg: function(t) {
+                var imgs = {bank:'https://images.unsplash.com/photo-1501167786227-4cba60f6d58f?w=400&q=70',
+                    atm:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&q=70',
+                    bureau_de_change:'https://images.unsplash.com/photo-1580048915913-4f8f5cb481c4?w=400&q=70'};
+                return imgs[t.amenity]||imgs.bank;
+            }
+        }
+    };
+
+    /* ── Geocode ── */
+    async function geocode(addr) {
+        if (_coords) return _coords;
+        var url = 'https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(addr) + '&format=json&limit=1';
+        var r = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+        var d = await r.json();
+        if (!d || !d.length) throw new Error('Location not found: ' + addr);
+        _coords = { lat: parseFloat(d[0].lat), lng: parseFloat(d[0].lon) };
+        return _coords;
+    }
+
+    /* ── Overpass fetch — FIXED ── */
+    async function fetchPlaces(lat, lng, catKey) {
+        var cfg = CAT_CONFIG[catKey];
+        var radius = 5000;
+        var lines = cfg.tags.map(function(pair) {
+            var k = pair[0], v = pair[1];
+            return 'node["' + k + '"="' + v + '"](around:' + radius + ',' + lat + ',' + lng + ');\n' +
+                   'way["'  + k + '"="' + v + '"](around:' + radius + ',' + lat + ',' + lng + ');';
+        }).join('\n');
+
+        var query = '[out:json][timeout:30];\n(\n' + lines + '\n);\nout center tags;';
+
+        var r = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'data=' + encodeURIComponent(query)
+        });
+        if (!r.ok) throw new Error('Overpass API returned ' + r.status);
+        var d = await r.json();
+        return d.elements || [];
+    }
+
+    /* ── Distance ── */
+    function distKm(lat1, lng1, lat2, lng2) {
+        var R = 6371;
+        var dL = (lat2 - lat1) * Math.PI / 180;
+        var dG = (lng2 - lng1) * Math.PI / 180;
+        var a = Math.sin(dL/2)*Math.sin(dL/2) +
+                Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dG/2)*Math.sin(dG/2);
+        return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
+    }
+
+    /* ── Render chips ── */
+    function renderChips(catKey) {
+        var cfg = CAT_CONFIG[catKey];
+        var el = document.getElementById('en-spec-chips');
+        el.innerHTML = cfg.specs.map(function(s) {
+            return '<span class="en-chip' + (s==='All'?' active':'') + '" data-spec="' + (s==='All'?'all':s) + '">' + s + '</span>';
+        }).join('');
+        el.querySelectorAll('.en-chip').forEach(function(chip) {
+            chip.addEventListener('click', function() {
+                el.querySelectorAll('.en-chip').forEach(function(c){c.classList.remove('active');});
+                chip.classList.add('active');
+                _activeFilter = chip.dataset.spec;
+                renderResults(_allPlaces, catKey);
+            });
+        });
+    }
+
+    /* ── Render cards ── */
+    function renderResults(places, catKey) {
+        var cfg = CAT_CONFIG[catKey];
+        var container = document.getElementById('en-results');
+        var empty = document.getElementById('en-empty');
+        container.innerHTML = '';
+
+        var filtered = _activeFilter === 'all'
+            ? places
+            : places.filter(function(p){ return p.spec.toLowerCase() === _activeFilter.toLowerCase(); });
+
+        if (!filtered.length) { empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+
+        filtered.slice(0, 12).forEach(function(p) {
+            var name = p.tags.name || 'Unnamed Place';
+            var img  = cfg.getImg(p.tags);
+            var phone = p.tags.phone || p.tags['contact:phone'] || '';
+            var extraHtml = p.extras.length
+                ? p.extras.map(function(e){ return '<span class="en-spec-tag">'+e+'</span>'; }).join('')
+                : '<span class="en-spec-tag">'+p.spec+'</span>';
+            var gmaps = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng;
+            var phoneBtn = phone ? '<a href="tel:'+phone+'" class="en-dir-btn mt-1" style="background:#198754;margin-top:6px;">📞 Call</a>' : '';
+
+            container.innerHTML +=
+                '<div class="en-place-card">' +
+                  '<img class="en-place-img" src="'+img+'" alt="'+name+'" loading="lazy" ' +
+                       'onerror="this.src=\'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400&q=70\'"/>' +
+                  '<div class="en-place-body">' +
+                    '<div class="en-place-type">'+p.spec+'</div>' +
+                    '<div class="en-place-name">'+name+'</div>' +
+                    '<div class="en-place-dist">📍 '+p.dist+' km away</div>' +
+                    '<div class="en-spec-tags">'+extraHtml+'</div>' +
+                    '<a class="en-dir-btn" href="'+gmaps+'" target="_blank">🗺 Get Directions</a>' +
+                    phoneBtn +
+                  '</div>' +
+                '</div>';
+        });
+    }
+
+    /* ── Open category ── */
+    async function openCategory(catKey) {
+        _activeFilter = 'all';
+        _activeCat = catKey;
+        var cfg = CAT_CONFIG[catKey];
+        var panel   = document.getElementById('en-panel');
+        var loading = document.getElementById('en-loading');
+        var results = document.getElementById('en-results');
+        var empty   = document.getElementById('en-empty');
+
+        document.getElementById('en-panel-title').textContent = cfg.label;
+        panel.style.display = 'block';
+        loading.style.display = 'flex';
+        results.innerHTML = '';
+        empty.style.display = 'none';
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        renderChips(catKey);
+
+        try {
+            var coords = await geocode(LISTING_ADDR);
+            var lat = coords.lat, lng = coords.lng;
+            var elements = await fetchPlaces(lat, lng, catKey);
+
+            _allPlaces = elements
+                .filter(function(e){ return e.tags && e.tags.name; })
+                .map(function(e) {
+                    var elat = e.lat || (e.center && e.center.lat);
+                    var elng = e.lon || (e.center && e.center.lon);
+                    return {
+                        lat: elat, lng: elng,
+                        tags: e.tags,
+                        spec: cfg.getSpec(e.tags),
+                        extras: cfg.getExtras(e.tags),
+                        dist: distKm(lat, lng, elat, elng)
+                    };
+                })
+                .filter(function(p){ return p.lat && p.lng; })
+                .sort(function(a,b){ return parseFloat(a.dist) - parseFloat(b.dist); });
+
+            loading.style.display = 'none';
+
+            if (!_allPlaces.length) {
+                empty.style.display = 'block';
+            } else {
+                renderResults(_allPlaces, catKey);
+            }
+
+        } catch(err) {
+            console.error('Explore Nearby error:', err);
+            loading.innerHTML = '<p class="text-muted py-2">⚠️ Could not load places for this location. Please try again.</p>';
+        }
+    }
+
+    /* ── Bind category cards ── */
+    document.querySelectorAll('.en-cat-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            var cat = card.dataset.cat;
+            var wasActive = card.classList.contains('active');
+            document.querySelectorAll('.en-cat-card').forEach(function(c){ c.classList.remove('active'); });
+            if (wasActive) {
+                document.getElementById('en-panel').style.display = 'none';
+                _activeCat = null;
+                return;
+            }
+            card.classList.add('active');
+            openCategory(cat);
+        });
+    });
+
+    /* ── Close button ── */
+    document.getElementById('en-close-btn').addEventListener('click', function() {
+        document.getElementById('en-panel').style.display = 'none';
+        document.querySelectorAll('.en-cat-card').forEach(function(c){ c.classList.remove('active'); });
+        _activeCat = null;
+    });
+
+})();
+</script>

@@ -1,0 +1,113 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="planner-wrapper">
+  <div class="planner-hero">
+    <h1 class="planner-title">Travel Planner</h1>
+    <p class="planner-sub">10 destinations &middot; budget estimator &middot; hotel picks &middot; share itinerary</p>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-row" id="filterRow">
+    <button class="filter-btn active" onclick="filterCities('all',this)">All</button>
+    <button class="filter-btn" onclick="filterCities('beach',this)">Beach</button>
+    <button class="filter-btn" onclick="filterCities('mountain',this)">Mountains</button>
+    <button class="filter-btn" onclick="filterCities('heritage',this)">Heritage</button>
+    <button class="filter-btn" onclick="filterCities('nature',this)">Nature</button>
+    <button class="filter-btn" onclick="filterCities('spiritual',this)">Spiritual</button>
+  </div>
+
+  <!-- City Grid -->
+  <div class="city-grid" id="cityGrid"></div>
+
+  <!-- Controls -->
+  <div class="controls-row">
+    <div class="ctrl-box">
+      <div class="ctrl-label">Duration</div>
+      <input type="range" min="2" max="7" value="3" step="1" id="nightsRange"
+             oninput="updateNights(this.value)" class="planner-range"/>
+      <div class="ctrl-val" id="nightsOut">3 nights &middot; 4 days</div>
+    </div>
+    <div class="ctrl-box">
+      <div class="ctrl-label">Travel month</div>
+      <select id="monthSel" class="planner-select">
+        <% ['January','February','March','April','May','June','July','August','September','October','November','December'].forEach((m,i) => { %>
+          <option <%= i===9 ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <!-- Budget Type -->
+  <div class="ctrl-box" style="margin-bottom:1.2rem">
+    <div class="ctrl-label" style="margin-bottom:8px">Budget type</div>
+    <div class="budget-type-row">
+      <div class="btype-btn active" onclick="setBudget('budget',this)">Budget</div>
+      <div class="btype-btn" onclick="setBudget('mid',this)">Mid-range</div>
+      <div class="btype-btn" onclick="setBudget('luxury',this)">Luxury</div>
+    </div>
+  </div>
+
+  <button class="gen-btn" id="genBtn" onclick="generatePlan()" disabled>Select a city to plan</button>
+
+  <!-- Loader -->
+  <div class="planner-loader" id="loader">
+    <span class="spinner"></span> Building your perfect itinerary&hellip;
+  </div>
+
+  <!-- Result Section -->
+  <div class="result-section" id="result" style="display:none">
+    <div class="result-header">
+      <h2 class="result-title" id="resultTitle">Your trip</h2>
+      <div class="header-actions">
+        <button class="action-btn" onclick="toggleShare()">Share</button>
+        <button class="action-btn" onclick="downloadItin()">Download</button>
+        <button class="action-btn" onclick="resetAll()">Change city</button>
+      </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="share-modal" id="shareModal" style="display:none">
+      <h3>Share your itinerary</h3>
+      <div class="share-options">
+        <div class="share-opt" onclick="copyLink()">
+          <div class="s-icon">🔗</div>
+          <div class="s-label">Copy link</div>
+          <div class="s-sub">Share anywhere</div>
+        </div>
+        <div class="share-opt" onclick="copyItinText()">
+          <div class="s-icon">📋</div>
+          <div class="s-label">Copy text</div>
+          <div class="s-sub">Paste in WhatsApp</div>
+        </div>
+        <div class="share-opt" onclick="downloadItin()">
+          <div class="s-icon">📄</div>
+          <div class="s-label">Download</div>
+          <div class="s-sub">Save as HTML</div>
+        </div>
+        <div class="share-opt" onclick="askPackingList()">
+          <div class="s-icon">🧳</div>
+          <div class="s-label">Packing list</div>
+          <div class="s-sub">Get suggestions</div>
+        </div>
+      </div>
+      <div class="copied-toast" id="copiedToast" style="display:none">Copied to clipboard!</div>
+    </div>
+
+    <!-- Budget Summary -->
+    <div class="budget-summary" id="budgetSummary"></div>
+
+    <!-- Hotels -->
+    <div class="hotels-section" id="hotelsSection"></div>
+
+    <!-- Itinerary Days -->
+    <div class="section-title" id="itnTitle"></div>
+    <div id="dayCards"></div>
+
+    <!-- Tips -->
+    <div class="tips-section" id="tipsSection"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/js/planner.js"></script>
+<script src="/js/planner.js"></script>
+<%- include('partials/budgetPredictor') %>

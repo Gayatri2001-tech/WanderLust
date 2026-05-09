@@ -1,0 +1,37 @@
+<% layout("/layouts/boilerplate") %>
+
+<h2>Available Trains 🚆</h2>
+
+<div class="row">
+  <% trains.forEach(train => { %>
+    <div class="col-md-4">
+      <div class="card mb-3">
+
+        <div class="card-body">
+          <h5><%= train.name %></h5>
+
+          <p><%= train.from %> → <%= train.to %></p>
+          <p>Departure: <%= train.departureTime %></p>
+
+          <p>SL Seats: <%= train.seats.SL %></p>
+          <p>AC3 Seats: <%= train.seats.AC3 %></p>
+
+          <form method="POST" action="trains/<%= train._id %>/book">
+
+            <select name="coach" class="form-control mb-2">
+              <option value="SL">Sleeper</option>
+              <option value="AC3">3AC</option>
+              <option value="AC2">2AC</option>
+            </select>
+
+            <input type="number" name="seats" class="form-control mb-2" placeholder="Seats">
+
+            <button class="btn btn-success w-100">Book Train</button>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  <% }) %>
+</div>

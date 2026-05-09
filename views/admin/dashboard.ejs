@@ -1,0 +1,776 @@
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0A0A0F;
+  --surface:    #111118;
+  --card:       #16161F;
+  --card2:      #1C1C28;
+  --border:     rgba(255,255,255,0.07);
+  --border2:    rgba(255,255,255,0.13);
+  --text:       #F4F2EE;
+  --muted:      #8A8898;
+  --dim:        #4A4A5A;
+  --gold:       #C9A84C;
+  --gold2:      #E8C87A;
+  --gold-bg:    rgba(201,168,76,0.08);
+  --teal:       #2EC4B6;
+  --teal-bg:    rgba(46,196,182,0.08);
+  --rose:       #E05C7A;
+  --rose-bg:    rgba(224,92,122,0.08);
+  --violet:     #A79CFF;
+  --violet-bg:  rgba(167,156,255,0.08);
+  --r:          8px;
+  --r-lg:       12px;
+  --r-xl:       14px;
+  --font:       'DM Sans', sans-serif;
+  --serif:      'Playfair Display', serif;
+  --mono:       'DM Mono', monospace;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 10px; }
+
+/* ── Layout ── */
+.d-wrap { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ── */
+.d-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sb-logo {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-brand {
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--gold2);
+  font-style: italic;
+  letter-spacing: -0.3px;
+}
+.sb-sub {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  margin-top: 4px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+.sb-section { padding: 14px 10px 0; }
+.sb-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+  text-transform: uppercase;
+  padding: 0 8px;
+  margin-bottom: 5px;
+}
+.sb-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: var(--r);
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all 0.15s;
+  margin-bottom: 1px;
+  border: 1px solid transparent;
+}
+.sb-link:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.sb-link.active {
+  background: var(--gold-bg);
+  color: var(--gold2);
+  border-color: rgba(201,168,76,0.15);
+  font-weight: 500;
+}
+.sb-icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0;
+}
+.sb-link.active .sb-icon { background: rgba(201,168,76,0.12); }
+.sb-divider { height: 1px; background: var(--border); margin: 10px 16px; }
+.sb-footer {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+.sb-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--r-lg);
+  background: var(--card2); border: 1px solid var(--border);
+}
+.sb-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--violet));
+  color: #0A0A0F; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sb-uname { font-size: 12px; color: var(--text); font-weight: 500; }
+.sb-urole { font-size: 10px; color: var(--dim); margin-top: 1px; }
+
+/* ── Main ── */
+.d-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.d-topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 5;
+}
+.tb-crumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
+.tb-crumb .sep { color: var(--border2); }
+.tb-crumb .cur { color: var(--text); font-weight: 500; }
+.tb-right { display: flex; align-items: center; gap: 8px; }
+.tb-select {
+  padding: 5px 10px; border-radius: var(--r);
+  border: 1px solid var(--border2); background: var(--card2);
+  font-family: var(--font); font-size: 11.5px; color: var(--text);
+  cursor: pointer; outline: none;
+}
+.tb-btn {
+  padding: 6px 14px; border-radius: var(--r);
+  font-family: var(--font); font-size: 11.5px; font-weight: 500;
+  cursor: pointer; border: 1px solid var(--gold);
+  background: var(--gold); color: #0A0A0F;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: all 0.15s; text-decoration: none;
+}
+.tb-btn:hover { background: var(--gold2); border-color: var(--gold2); }
+
+.d-content { padding: 20px 28px; flex: 1; }
+
+/* ── KPI Strip ── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-bottom: 16px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 16px 18px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s;
+}
+.kpi-card:hover { border-color: var(--border2); }
+.kpi-accent {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.kpi-eyebrow {
+  font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--dim); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 5px;
+}
+.kpi-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.kpi-value {
+  font-size: 26px; font-weight: 600; letter-spacing: -1px;
+  line-height: 1; margin-bottom: 7px;
+  font-family: var(--mono); color: var(--text);
+}
+.kpi-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kpi-tag { font-size: 9.5px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+.kpi-tag.up   { background: rgba(46,196,182,0.12); color: var(--teal); }
+.kpi-tag.flat { background: rgba(255,255,255,0.05); color: var(--muted); }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+.card-head {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.card-body  { padding: 16px 18px; }
+.card-flush { padding: 0; }
+
+/* ── Filter tabs ── */
+.f-tabs { display: flex; gap: 2px; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 2px; }
+.f-tab {
+  font-size: 10.5px; padding: 4px 10px; border-radius: 6px;
+  border: none; cursor: pointer; color: var(--muted);
+  background: transparent; font-family: var(--font); font-weight: 500; transition: all 0.12s;
+}
+.f-tab:hover { color: var(--text); }
+.f-tab.active { background: var(--card2); color: var(--text); border: 1px solid var(--border2); }
+
+/* ── Grid layouts ── */
+.charts-row  { display: grid; grid-template-columns: 1.7fr 1fr;     gap: 14px; margin-bottom: 14px; }
+.tables-row  { display: grid; grid-template-columns: 1.5fr 1fr;     gap: 14px; margin-bottom: 14px; }
+.bottom-row  { display: grid; grid-template-columns: 1fr 1fr 1fr;   gap: 14px; }
+.chart-wrap  { position: relative; width: 100%; }
+
+/* ── Booking type mini cards ── */
+.btype-row  { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.btype-card { border-radius: var(--r); padding: 10px 12px; border: 1px solid var(--border); background: var(--card2); }
+.btype-num  { font-size: 20px; font-weight: 600; font-family: var(--mono); letter-spacing: -0.5px; }
+.btype-label { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+/* ── Table ── */
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--dim);
+  padding: 10px 16px; text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+}
+tbody td { padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 12.5px; vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 500;
+  padding: 2px 8px; border-radius: 4px; font-family: var(--mono);
+}
+.badge-flight  { background: rgba(167,156,255,0.15); color: var(--violet); }
+.badge-train   { background: rgba(46,196,182,0.12);  color: var(--teal); }
+.badge-package { background: rgba(201,168,76,0.12);  color: var(--gold2); }
+.badge-admin   { background: rgba(224,92,122,0.12);  color: var(--rose); font-family: var(--font); }
+
+/* ── User rows ── */
+.u-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; border-bottom: 1px solid var(--border); transition: background 0.1s;
+}
+.u-row:last-child { border-bottom: none; }
+.u-row:hover { background: rgba(255,255,255,0.02); }
+.u-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0;
+  background: var(--violet-bg); color: var(--violet);
+  border: 1px solid rgba(167,156,255,0.2);
+}
+.u-name  { font-size: 12.5px; font-weight: 500; }
+.u-email { font-size: 10.5px; color: var(--dim); font-family: var(--mono); }
+
+/* ── Revenue bars ── */
+.rev-bar-row { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.rev-bar-row:last-child { margin-bottom: 0; }
+.rev-bar-label { font-size: 11px; color: var(--muted); width: 55px; flex-shrink: 0; }
+.rev-bar-track { flex: 1; height: 4px; background: rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; }
+.rev-bar-fill  { height: 100%; border-radius: 10px; transition: width 0.9s cubic-bezier(.4,0,.2,1); }
+.rev-bar-val   { font-size: 11px; font-family: var(--mono); color: var(--muted); width: 68px; text-align: right; flex-shrink: 0; }
+
+/* ── Quick actions ── */
+.actions-list { display: flex; flex-direction: column; gap: 5px; }
+.act-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--r);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text); font-size: 12.5px;
+  font-family: var(--font); transition: all 0.15s; cursor: pointer; text-decoration: none;
+}
+.act-btn:hover { border-color: var(--gold); background: var(--gold-bg); color: var(--gold2); }
+.act-btn:hover .act-icon { background: rgba(201,168,76,0.1); }
+.act-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: rgba(255,255,255,0.05);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0; transition: background 0.12s;
+}
+.act-label { flex: 1; font-weight: 500; }
+.act-arrow { color: var(--dim); font-size: 12px; }
+.act-btn:hover .act-arrow { color: rgba(201,168,76,0.5); }
+
+.section-link { font-size: 11.5px; color: var(--gold); text-decoration: none; opacity: 0.8; }
+.section-link:hover { opacity: 1; }
+
+.legend-row { display: flex; gap: 14px; font-size: 10.5px; color: var(--muted); }
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+  .kpi-grid    { grid-template-columns: repeat(2, 1fr); }
+  .charts-row, .tables-row, .bottom-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .d-sidebar { display: none; }
+  .d-content { padding: 14px 16px; }
+  .kpi-grid  { grid-template-columns: 1fr 1fr; }
+  .d-topbar  { padding: 0 16px; }
+}
+</style>
+
+<div class="d-wrap">
+
+  <!-- ── Sidebar ── -->
+  <aside class="d-sidebar">
+    <div class="sb-logo">
+      <div class="sb-brand">WanderLust</div>
+      <div class="sb-sub">Admin Console</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">Overview</div>
+      <a href="/admin" class="sb-link active">
+        <span class="sb-icon">◧</span> Dashboard
+      </a>
+    </div>
+
+    <div class="sb-section" style="margin-top:6px">
+      <div class="sb-label">Manage</div>
+      <a href="/admin/users"    class="sb-link"><span class="sb-icon">◉</span> Users</a>
+      <a href="/admin/listings" class="sb-link"><span class="sb-icon">⊟</span> Listings</a>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="sb-section">
+      <div class="sb-label">Bookings</div>
+      <a href="#" class="sb-link"><span class="sb-icon">✈</span> Flights</a>
+      <a href="#" class="sb-link"><span class="sb-icon">⊟</span> Trains</a>
+      <a href="#" class="sb-link"><span class="sb-icon">◫</span> Packages</a>
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar"><%= currUser.username.slice(0,2).toUpperCase() %></div>
+        <div>
+          <div class="sb-uname"><%= currUser.username %></div>
+          <div class="sb-urole">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="d-main">
+
+    <div class="d-topbar">
+      <div class="tb-crumb">
+        <span>WanderLust</span>
+        <span class="sep">/</span>
+        <span class="cur">Dashboard</span>
+      </div>
+      <div class="tb-right">
+        <select class="tb-select" id="rangeSelect" onchange="applyRange()">
+          <option value="6">Last 6 months</option>
+          <option value="3">Last 3 months</option>
+        </select>
+        <a href="/admin/users" class="tb-btn">+ New user</a>
+      </div>
+    </div>
+
+    <div class="d-content">
+
+      <!-- KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-accent" style="background:linear-gradient(90deg,var(--violet),transparent)"></div>
+          <div class="kpi-eyebrow"><span class="kpi-dot" style="background:var(--violet)"></span>Revenue</div>
+          <div class="kpi-value">₹<%= (totalRevenue/1000).toFixed(0) %>k</div>
+          <div class="kpi-sub"><span class="kpi-tag up">All time</span>₹<%= totalRevenue.toLocaleString('en-IN') %></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-accent" style="background:linear-gradient(90deg,var(--teal),transparent)"></div>
+          <div class="kpi-eyebrow"><span class="kpi-dot" style="background:var(--teal)"></span>Bookings</div>
+          <div class="kpi-value"><%= totalBookings %></div>
+          <div class="kpi-sub"><span class="kpi-tag up">Active</span>all types</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-accent" style="background:linear-gradient(90deg,var(--gold),transparent)"></div>
+          <div class="kpi-eyebrow"><span class="kpi-dot" style="background:var(--gold)"></span>Users</div>
+          <div class="kpi-value"><%= totalUsers %></div>
+          <div class="kpi-sub"><span class="kpi-tag flat">Stable</span>registered</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-accent" style="background:linear-gradient(90deg,var(--rose),transparent)"></div>
+          <div class="kpi-eyebrow"><span class="kpi-dot" style="background:var(--rose)"></span>Listings</div>
+          <div class="kpi-value"><%= totalListings %></div>
+          <div class="kpi-sub"><span class="kpi-tag flat"><%= totalTrains %> trains</span><%= totalPackages %> pkgs</div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="charts-row">
+
+        <!-- Monthly revenue — 3-in-1 interactive chart -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Monthly revenue</div>
+              <div style="font-size:10px;color:var(--dim);margin-top:2px">Stacked area · all booking types</div>
+            </div>
+            <div class="f-tabs">
+              <button class="f-tab active" onclick="setView('stacked',this)">Stacked</button>
+              <button class="f-tab" onclick="setView('line',this)">Lines</button>
+              <button class="f-tab" onclick="setView('radar',this)">Radar</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height:230px">
+              <canvas id="mainChart" role="img" aria-label="Monthly revenue chart by booking type">Monthly revenue data.</canvas>
+            </div>
+            <div class="legend-row" style="margin-top:12px">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--violet)"></span>Flights</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--teal)"></span>Trains</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--gold)"></span>Packages</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking split donut -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">Booking split</span></div>
+          <div class="card-body">
+            <div class="btype-row">
+              <div class="btype-card">
+                <div class="btype-num" style="color:var(--violet)"><%= JSON.parse(bookingBreakdown).flight %></div>
+                <div class="btype-label">Flights</div>
+              </div>
+              <div class="btype-card">
+                <div class="btype-num" style="color:var(--teal)"><%= JSON.parse(bookingBreakdown).train %></div>
+                <div class="btype-label">Trains</div>
+              </div>
+              <div class="btype-card">
+                <div class="btype-num" style="color:var(--gold2)"><%= JSON.parse(bookingBreakdown).package %></div>
+                <div class="btype-label">Packages</div>
+              </div>
+            </div>
+            <div class="chart-wrap" style="height:148px">
+              <canvas id="donutChart" role="img" aria-label="Doughnut chart of booking split by type">Booking split.</canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tables row -->
+      <div class="tables-row">
+
+        <!-- Recent bookings -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Recent bookings</span>
+            <span style="font-size:10.5px;color:var(--dim)">Latest 10</span>
+          </div>
+          <div class="card-flush">
+            <table>
+              <thead>
+                <tr><th>Type</th><th>Destination</th><th>User</th><th>Amount</th><th>Date</th></tr>
+              </thead>
+              <tbody>
+                <% recentBookings.forEach(b => { %>
+                <tr>
+                  <td><span class="badge badge-<%= b.type.toLowerCase() %>"><%= b.type %></span></td>
+                  <td style="font-weight:500;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= b.title || '—' %></td>
+                  <td style="color:var(--dim);font-family:var(--mono);font-size:11px">@<%= b.user ? b.user.username : 'unknown' %></td>
+                  <td style="font-family:var(--mono);font-weight:500">₹<%= Number(b.price||0).toLocaleString('en-IN') %></td>
+                  <td style="color:var(--dim);font-size:11px;white-space:nowrap"><%= b.date ? new Date(b.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) : '—' %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent users -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Recent users</span>
+            <a href="/admin/users" class="section-link">View all →</a>
+          </div>
+          <div class="card-flush">
+            <% recentUsers.forEach(u => { %>
+            <div class="u-row">
+              <div class="u-avatar"><%= u.username.slice(0,2).toUpperCase() %></div>
+              <div style="flex:1;min-width:0">
+                <div class="u-name"><%= u.username %></div>
+                <div class="u-email"><%= u.email %></div>
+              </div>
+              <% if(u.isAdmin) { %><span class="badge badge-admin">Admin</span><% } %>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom row -->
+      <div class="bottom-row">
+
+        <!-- Revenue trend sparkline + bars -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Revenue split</span>
+          </div>
+          <div class="card-body">
+            <div class="rev-bar-row">
+              <span class="rev-bar-label">Flights</span>
+              <div class="rev-bar-track"><div class="rev-bar-fill" id="barFlight" style="background:var(--violet);width:0%"></div></div>
+              <span class="rev-bar-val">₹<%= flightRevenue.toLocaleString('en-IN') %></span>
+            </div>
+            <div class="rev-bar-row">
+              <span class="rev-bar-label">Trains</span>
+              <div class="rev-bar-track"><div class="rev-bar-fill" id="barTrain" style="background:var(--teal);width:0%"></div></div>
+              <span class="rev-bar-val">₹<%= trainRevenue.toLocaleString('en-IN') %></span>
+            </div>
+            <div class="rev-bar-row">
+              <span class="rev-bar-label">Packages</span>
+              <div class="rev-bar-track"><div class="rev-bar-fill" id="barPkg" style="background:var(--gold);width:0%"></div></div>
+              <span class="rev-bar-val">₹<%= packageRevenue.toLocaleString('en-IN') %></span>
+            </div>
+            <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+              <div style="font-size:10px;color:var(--dim);margin-bottom:8px">Trend sparkline</div>
+              <div class="chart-wrap" style="height:90px">
+                <canvas id="trendMini" role="img" aria-label="Revenue trend sparkline">Trend data.</canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue trend line chart -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Revenue trend</span>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--violet)"></span>Flights</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--teal)"></span>Trains</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height:160px">
+              <canvas id="lineChart" role="img" aria-label="Revenue trend line chart">Revenue trends.</canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">Quick actions</span></div>
+          <div class="card-body">
+            <div class="actions-list">
+              <a href="/admin/users" class="act-btn">
+                <span class="act-icon">👤</span><span class="act-label">Manage users</span><span class="act-arrow">→</span>
+              </a>
+              <a href="/admin/listings" class="act-btn">
+                <span class="act-icon">🏨</span><span class="act-label">Manage listings</span><span class="act-arrow">→</span>
+              </a>
+              <a href="/admin/users" class="act-btn">
+                <span class="act-icon">⚙️</span><span class="act-label">Toggle admin roles</span><span class="act-arrow">→</span>
+              </a>
+              <a href="#" onclick="window.print();return false;" class="act-btn">
+                <span class="act-icon">🖨️</span><span class="act-label">Print report</span><span class="act-arrow">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /d-content -->
+  </div><!-- /d-main -->
+</div><!-- /d-wrap -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const RAW_MONTHLY = <%- monthlyData %>;
+const BREAKDOWN   = <%- bookingBreakdown %>;
+const FLIGHT_REV  = <%= flightRevenue %>;
+const TRAIN_REV   = <%= trainRevenue %>;
+const PKG_REV     = <%= packageRevenue %>;
+const TOTAL_REV   = <%= totalRevenue %>;
+
+let currentView = 'stacked';
+let mainChart, dChart, lChart, trendChart;
+
+const C = { flight: '#A79CFF', train: '#2EC4B6', pkg: '#C9A84C', total: '#F4F2EE' };
+const MONO = "'DM Mono', monospace";
+const tick  = { font: { size: 10, family: MONO }, color: '#4A4A5A' };
+const gridC = { color: 'rgba(255,255,255,0.05)' };
+const tt = {
+  backgroundColor: '#16161F', titleColor: '#F4F2EE',
+  bodyColor: 'rgba(244,242,238,0.6)',
+  borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+  padding: 10, cornerRadius: 8
+};
+
+function sliceN()    { return parseInt(document.getElementById('rangeSelect').value); }
+function sliceData() { return RAW_MONTHLY.slice(-sliceN()); }
+
+/* ── Main 3-in-1 chart ── */
+function buildMain() {
+  const d = sliceData();
+  const labels = d.map(x => x.label);
+  const fData  = d.map(x => x.flight);
+  const trData = d.map(x => x.train);
+  const pkData = d.map(x => x.package);
+
+  if (mainChart) mainChart.destroy();
+
+  let type = 'line', datasets, options = {};
+
+  if (currentView === 'stacked') {
+    datasets = [
+      { label:'Flights',  data:fData,  borderColor:C.flight, backgroundColor:C.flight+'30', fill:true, borderWidth:2, pointRadius:3, pointBackgroundColor:C.flight,  tension:0.45 },
+      { label:'Trains',   data:trData, borderColor:C.train,  backgroundColor:C.train+'30',  fill:true, borderWidth:2, pointRadius:3, pointBackgroundColor:C.train,   tension:0.45 },
+      { label:'Packages', data:pkData, borderColor:C.pkg,    backgroundColor:C.pkg+'30',    fill:true, borderWidth:2, pointRadius:3, pointBackgroundColor:C.pkg,     tension:0.45 }
+    ];
+    options = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tt, mode:'index', intersect:false, callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ₹' + Math.round(ctx.raw).toLocaleString('en-IN') } } },
+      scales: {
+        x: { stacked:false, grid:{display:false}, ticks:tick, border:{display:false} },
+        y: { stacked:false, grid:gridC, border:{display:false}, ticks:{...tick, callback: v => '₹'+(v>=1000?(v/1000).toFixed(0)+'k':v)} }
+      }
+    };
+
+  } else if (currentView === 'line') {
+    datasets = [
+      { label:'Flights',  data:fData,  borderColor:C.flight, backgroundColor:'transparent', fill:false, borderWidth:2, pointRadius:3, pointBackgroundColor:C.flight,  tension:0.4, borderDash:[] },
+      { label:'Trains',   data:trData, borderColor:C.train,  backgroundColor:'transparent', fill:false, borderWidth:2, pointRadius:3, pointBackgroundColor:C.train,   tension:0.4, borderDash:[6,3] },
+      { label:'Packages', data:pkData, borderColor:C.pkg,    backgroundColor:'transparent', fill:false, borderWidth:2, pointRadius:3, pointBackgroundColor:C.pkg,     tension:0.4, borderDash:[2,4] }
+    ];
+    options = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tt, mode:'index', intersect:false, callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ₹' + Math.round(ctx.raw).toLocaleString('en-IN') } } },
+      scales: {
+        x: { grid:{display:false}, ticks:tick, border:{display:false} },
+        y: { grid:gridC, border:{display:false}, ticks:{...tick, callback: v => '₹'+(v>=1000?(v/1000).toFixed(0)+'k':v)} }
+      }
+    };
+
+  } else if (currentView === 'radar') {
+    type = 'radar';
+    datasets = [
+      { label:'Flights',  data:fData,  borderColor:C.flight, backgroundColor:C.flight+'22', borderWidth:2, pointRadius:3, pointBackgroundColor:C.flight },
+      { label:'Trains',   data:trData, borderColor:C.train,  backgroundColor:C.train+'22',  borderWidth:2, pointRadius:3, pointBackgroundColor:C.train },
+      { label:'Packages', data:pkData, borderColor:C.pkg,    backgroundColor:C.pkg+'22',    borderWidth:2, pointRadius:3, pointBackgroundColor:C.pkg }
+    ];
+    options = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tt, callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ₹' + Math.round(ctx.raw).toLocaleString('en-IN') } } },
+      scales: { r: {
+        grid: { color: 'rgba(255,255,255,0.08)' },
+        ticks: { font:{size:9,family:MONO}, color:'#4A4A5A', backdropColor:'transparent', callback: v => '₹'+(v>=1000?(v/1000).toFixed(0)+'k':v) },
+        pointLabels: { font:{size:10,family:MONO}, color:'#8A8898' },
+        angleLines: { color: 'rgba(255,255,255,0.06)' }
+      }}
+    };
+  }
+
+  mainChart = new Chart(document.getElementById('mainChart'), { type, data: { labels, datasets }, options });
+}
+
+function setView(v, el) {
+  currentView = v;
+  document.querySelectorAll('.f-tabs .f-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  buildMain();
+}
+
+/* ── Donut ── */
+function buildDonut() {
+  if (dChart) dChart.destroy();
+  dChart = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Flights','Trains','Packages'],
+      datasets: [{ data: [BREAKDOWN.flight, BREAKDOWN.train, BREAKDOWN.package],
+        backgroundColor: [C.flight+'33', C.train+'33', C.pkg+'33'],
+        borderColor:     [C.flight, C.train, C.pkg],
+        borderWidth: 1.5, hoverOffset: 4 }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false, cutout:'72%',
+      plugins:{ legend:{display:false}, tooltip:{...tt} }
+    }
+  });
+}
+
+/* ── Line trend chart ── */
+function buildLine() {
+  const d = sliceData();
+  if (lChart) lChart.destroy();
+  lChart = new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: { labels: d.map(x => x.label), datasets: [
+      { label:'Flights',  data:d.map(x=>x.flight),  borderColor:C.flight, backgroundColor:'transparent', borderWidth:2, pointRadius:2.5, tension:0.4 },
+      { label:'Trains',   data:d.map(x=>x.train),   borderColor:C.train,  backgroundColor:'transparent', borderWidth:2, pointRadius:2.5, tension:0.4, borderDash:[5,4] },
+      { label:'Packages', data:d.map(x=>x.package), borderColor:C.pkg,    backgroundColor:'transparent', borderWidth:2, pointRadius:2.5, tension:0.4, borderDash:[2,3] }
+    ]},
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tt, mode:'index', intersect:false, callbacks:{label:ctx=>' '+ctx.dataset.label+': ₹'+Math.round(ctx.raw).toLocaleString('en-IN')}} },
+      scales:{
+        x:{ grid:{display:false}, ticks:tick, border:{display:false} },
+        y:{ grid:gridC, border:{display:false}, ticks:{...tick, callback:v=>'₹'+(v>=1000?(v/1000).toFixed(0)+'k':v)} }
+      }
+    }
+  });
+}
+
+/* ── Sparkline ── */
+function buildTrend() {
+  const d = sliceData();
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById('trendMini'), {
+    type: 'line',
+    data: { labels: d.map(x => x.label), datasets: [
+      { label:'Flights',  data:d.map(x=>x.flight),  borderColor:C.flight, backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, tension:0.45 },
+      { label:'Trains',   data:d.map(x=>x.train),   borderColor:C.train,  backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, tension:0.45, borderDash:[4,3] },
+      { label:'Packages', data:d.map(x=>x.package), borderColor:C.pkg,    backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, tension:0.45 }
+    ]},
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{...tt, mode:'index', intersect:false} },
+      scales:{ x:{display:false}, y:{display:false} }
+    }
+  });
+}
+
+/* ── Revenue bars ── */
+function buildBars() {
+  const max = TOTAL_REV || 1;
+  setTimeout(() => {
+    document.getElementById('barFlight').style.width = Math.round(FLIGHT_REV / max * 100) + '%';
+    document.getElementById('barTrain').style.width  = Math.round(TRAIN_REV  / max * 100) + '%';
+    document.getElementById('barPkg').style.width    = Math.round(PKG_REV    / max * 100) + '%';
+  }, 400);
+}
+
+function applyRange() { buildMain(); buildLine(); buildTrend(); }
+
+buildMain(); buildDonut(); buildLine(); buildTrend(); buildBars();
+</script>
+
+

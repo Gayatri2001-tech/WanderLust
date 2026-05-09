@@ -1,0 +1,991 @@
+<%#
+  ══════════════════════════════════════════════════
+  WANDERLUST — PRO HOMEPAGE HERO
+  Save as: views/home.ejs  (or views/index.ejs)
+  In your route: res.render("home")
+  ══════════════════════════════════════════════════
+%>
+
+<% layout("/layouts/boilerplate") %>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+/* ─── Reset for full-bleed ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ══════════════════════════════
+   HERO FULL SCREEN
+══════════════════════════════ */
+.h-hero {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Slideshow background layers ── */
+.h-slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+.h-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1);
+}
+.h-slide.active { opacity: 1; }
+.h-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    animation: kenBurns 18s ease-in-out infinite alternate;
+}
+@keyframes kenBurns {
+    from { transform: scale(1) translate(0, 0); }
+    to   { transform: scale(1.08) translate(-1%, 1%); }
+}
+
+/* ── Film grain overlay ── */
+.h-grain {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: .045;
+}
+.h-grain canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ── Location tag (top right) ── */
+.h-location {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 8px 15px 8px 12px;
+    border-radius: 999px;
+    transition: opacity 0.4s ease;
+}
+.h-loc-dot {
+    width: 7px;
+    height: 7px;
+    background: #E61E4D;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: locPulse 1.8s ease-in-out infinite;
+}
+@keyframes locPulse {
+    0%  { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 30, 77, 0.6); }
+    50% { transform: scale(1.35); box-shadow: 0 0 0 5px rgba(230, 30, 77, 0); }
+    100%{ transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 30, 77, 0); }
+}
+
+/* ── Slide dots ── */
+.h-dots {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.h-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    transition: all 0.35s ease;
+    border: none;
+    padding: 0;
+    outline: none;
+}
+.h-dot.active {
+    width: 22px;
+    background: #E61E4D;
+}
+.h-dot:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+/* Dark gradient overlay for depth */
+.h-bg-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background:
+        linear-gradient(to bottom,
+            rgba(0,0,0,0.58) 0%,
+            rgba(0,0,0,0.12) 38%,
+            rgba(0,0,0,0.28) 68%,
+            rgba(0,0,0,0.82) 100%
+        );
+}
+
+/* Animated colour blob */
+.h-bg-blob {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background:
+        radial-gradient(ellipse 55% 45% at 10% 60%, rgba(230,30,77,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 55% at 88% 22%, rgba(83,74,183,0.16) 0%, transparent 58%);
+    animation: blobShift 10s ease-in-out infinite alternate;
+}
+@keyframes blobShift {
+    from { opacity: 1; }
+    to   { opacity: 0.55; }
+}
+
+/* ── Floating particles ── */
+.h-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+.h-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255,255,255,0.45);
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+}
+.h-particle:nth-child(1)  { left: 8%;  animation-duration: 9s;  animation-delay: 0s;   width:3px; height:3px; }
+.h-particle:nth-child(2)  { left: 18%; animation-duration: 12s; animation-delay: 2s; }
+.h-particle:nth-child(3)  { left: 30%; animation-duration: 8s;  animation-delay: 4s;   width:2px; height:2px; }
+.h-particle:nth-child(4)  { left: 45%; animation-duration: 14s; animation-delay: 1s; }
+.h-particle:nth-child(5)  { left: 58%; animation-duration: 10s; animation-delay: 5s;   width:3px; height:3px; }
+.h-particle:nth-child(6)  { left: 70%; animation-duration: 11s; animation-delay: 3s; }
+.h-particle:nth-child(7)  { left: 82%; animation-duration: 7s;  animation-delay: 6s;   width:5px; height:5px; }
+.h-particle:nth-child(8)  { left: 92%; animation-duration: 13s; animation-delay: 0.5s; }
+@keyframes floatUp {
+    0%   { transform: translateY(110vh) scale(1); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+
+/* ══════════════════════════════
+   MAIN CONTENT
+══════════════════════════════ */
+.h-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 120px 24px 40px;
+    text-align: center;
+}
+
+/* ── Eyebrow label ── */
+.h-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px);
+    color: rgba(255,255,255,0.85);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+    animation: fadeSlideDown 0.8s ease both;
+}
+.h-eyebrow-dot {
+    width: 6px; height: 6px;
+    background: #E61E4D;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+/* ── Headline ── */
+.h-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 7vw, 92px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    animation: fadeSlideDown 0.9s 0.1s ease both;
+}
+.h-headline em {
+    font-style: italic;
+    color: #ff4d79;
+    position: relative;
+}
+.h-headline em::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #E61E4D, transparent);
+    border-radius: 2px;
+}
+.h-headline span {
+    display: block;
+    color: rgba(255,255,255,0.9);
+}
+
+/* ── Subtext ── */
+.h-sub {
+    font-size: clamp(14px, 1.8vw, 18px);
+    color: rgba(255,255,255,0.6);
+    max-width: 520px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    font-weight: 400;
+    animation: fadeSlideDown 1s 0.2s ease both;
+}
+
+/* ── Search bar ── */
+.h-search-wrap {
+    width: 100%;
+    max-width: 700px;
+    animation: fadeSlideUp 0.9s 0.3s ease both;
+    margin-bottom: 28px;
+}
+.h-search-box {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+    border: 1.5px solid rgba(255,255,255,0.1);
+}
+.h-search-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+    border-right: 1.5px solid #f0f0f0;
+    height: 64px;
+    cursor: text;
+}
+.h-search-field svg { color: #bbb; flex-shrink: 0; }
+.h-search-field input {
+    border: none;
+    outline: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: #111;
+    width: 100%;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+}
+.h-search-field input::placeholder { color: #bbb; font-weight: 400; }
+
+.h-search-dates {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-right: 1.5px solid #f0f0f0;
+}
+.h-date-field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 18px;
+    height: 64px;
+    cursor: pointer;
+    border-right: 1.5px solid #f0f0f0;
+}
+.h-date-field:last-child { border-right: none; }
+.h-date-label { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #aaa; margin-bottom: 3px; }
+.h-date-val { font-size: 13.5px; font-weight: 700; color: #111; white-space: nowrap; }
+
+.h-search-btn {
+    background: #E61E4D;
+    border: none;
+    height: 64px;
+    padding: 0 28px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.h-search-btn:hover { background: #c9173f; }
+
+/* ── Quick chips ── */
+.h-chips {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeSlideUp 1s 0.4s ease both;
+    margin-bottom: 48px;
+}
+.h-chips-label {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+.h-chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(6px);
+    color: rgba(255,255,255,0.85);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.18s, border-color 0.18s;
+    white-space: nowrap;
+}
+.h-chip:hover {
+    background: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    color: #fff;
+}
+
+/* ══════════════════════════════
+   TRUST / STATS BAR
+══════════════════════════════ */
+.h-stats {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 20px 40px;
+    flex-wrap: wrap;
+}
+.h-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 36px;
+    border-right: 1px solid rgba(255,255,255,0.1);
+}
+.h-stat:last-child { border-right: none; }
+.h-stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: -0.5px;
+}
+.h-stat-num span { color: #E61E4D; }
+.h-stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
+}
+
+/* ══════════════════════════════
+   FEATURED DESTINATIONS
+══════════════════════════════ */
+.h-destinations {
+    padding: 80px 40px;
+    background: #f7f7f8;
+    font-family: 'DM Sans', sans-serif;
+}
+.h-section-head {
+    text-align: center;
+    margin-bottom: 48px;
+}
+.h-section-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: #E61E4D;
+    margin-bottom: 10px;
+}
+.h-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 900;
+    color: #0a0f1e;
+    letter-spacing: -1px;
+    line-height: 1.1;
+}
+.h-section-sub {
+    font-size: 15px;
+    color: #888;
+    margin-top: 10px;
+}
+
+/* Destination grid */
+.h-dest-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 260px 200px;
+    gap: 14px;
+    max-width: 1200px;
+    margin: 0 auto 64px;
+}
+.h-dest-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+}
+.h-dest-card:nth-child(1) { grid-row: span 2; }
+.h-dest-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.h-dest-card:hover img { transform: scale(1.06); }
+.h-dest-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.05) 55%);
+    transition: opacity 0.3s;
+}
+.h-dest-card:hover .h-dest-card-overlay { opacity: 0.85; }
+.h-dest-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 22px;
+}
+.h-dest-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 3px;
+}
+.h-dest-card:nth-child(1) .h-dest-name { font-size: 26px; }
+.h-dest-count {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 500;
+}
+
+/* ── Why WanderLust ── */
+.h-why {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    padding: 0 20px;
+}
+.h-why-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 32px 28px;
+    border: 1.5px solid #efefef;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.h-why-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+}
+.h-why-icon {
+    width: 52px;
+    height: 52px;
+    background: #fff5f7;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+.h-why-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #111;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+}
+.h-why-desc {
+    font-size: 13.5px;
+    color: #888;
+    line-height: 1.6;
+}
+
+/* ── CTA Banner ── */
+.h-cta-banner {
+    margin: 80px 40px 0;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    background: #0a0f1e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 56px 64px;
+    gap: 32px;
+}
+.h-cta-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 50% 80% at 0% 50%, rgba(230,30,77,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 100% 30%, rgba(83,74,183,0.25) 0%, transparent 55%);
+    pointer-events: none;
+}
+.h-cta-text { position: relative; z-index: 2; }
+.h-cta-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+}
+.h-cta-text p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+}
+.h-cta-actions {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+}
+.h-cta-btn-primary {
+    background: #E61E4D;
+    color: #fff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.15s, transform 0.1s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+}
+.h-cta-btn-primary:hover { background: #c9173f; transform: translateY(-1px); text-decoration: none; color: #fff; }
+.h-cta-btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+}
+.h-cta-btn-ghost:hover { background: rgba(255,255,255,0.15); text-decoration: none; color: #fff; }
+
+/* ── Animations ── */
+@keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+    .h-search-box { flex-direction: column; border-radius: 16px; }
+    .h-search-field { width: 100%; border-right: none; border-bottom: 1.5px solid #f0f0f0; }
+    .h-search-dates { width: 100%; border-right: none; }
+    .h-date-field { flex: 1; }
+    .h-search-btn { width: 100%; justify-content: center; height: 56px; border-radius: 0 0 14px 14px; }
+    .h-dest-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .h-dest-card:nth-child(1) { grid-column: span 2; height: 240px; }
+    .h-why { grid-template-columns: 1fr; }
+    .h-cta-banner { flex-direction: column; text-align: center; padding: 40px 28px; }
+    .h-stat { padding: 10px 20px; }
+}
+@media (max-width: 600px) {
+    .h-content { padding: 100px 16px 32px; }
+    .h-destinations { padding: 48px 16px; }
+    .h-dest-grid { grid-template-columns: 1fr; }
+    .h-dest-card:nth-child(1) { grid-column: span 1; height: 280px; }
+    .h-headline { letter-spacing: -1px; }
+    .h-stats { padding: 16px 12px; }
+    .h-cta-banner { margin: 48px 16px 0; border-radius: 18px; }
+    .h-cta-actions { flex-direction: column; width: 100%; }
+    .h-cta-btn-primary, .h-cta-btn-ghost { text-align: center; }
+}
+</style>
+
+<!-- ══════════════════════════════════════
+     HERO SECTION
+══════════════════════════════════════ -->
+<section class="h-hero">
+
+    <!-- Slideshow backgrounds -->
+    <div class="h-slides" id="h-slides">
+        <div class="h-slide active">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&auto=format&fit=crop&q=80"
+                 alt="Swiss Alps" loading="eager"/>
+        </div>
+        <div class="h-slide">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1800&auto=format&fit=crop&q=80"
+                 alt="Goa Beach" loading="lazy"/>
+        </div>
+        <div class="h-slide">
+            <img src="https://images.unsplash.com/photo-1544550581-5f7ceaf7f992?w=1800&auto=format&fit=crop&q=80"
+                 alt="Kyoto Japan" loading="lazy"/>
+        </div>
+        <div class="h-slide">
+            <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1800&auto=format&fit=crop&q=80"
+                 alt="London" loading="lazy"/>
+        </div>
+    </div>
+
+    <!-- Film grain overlay -->
+    <div class="h-grain"><canvas id="h-grain-canvas"></canvas></div>
+
+    <!-- Dark gradient + red glow overlays -->
+    <div class="h-bg-overlay"></div>
+    <div class="h-bg-blob"></div>
+
+    <!-- Location tag -->
+    <div class="h-location" id="h-location">
+        <span class="h-loc-dot"></span>
+        <span id="h-location-name">Swiss Alps</span>
+    </div>
+
+    <!-- Floating particles -->
+    <div class="h-particles">
+        <div class="h-particle"></div>
+        <div class="h-particle"></div>
+        <div class="h-particle"></div>
+        <div class="h-particle"></div>
+        <div class="h-particle"></div>
+        <div class="h-particle"></div>
+        <div class="h-particle"></div>
+        <div class="h-particle"></div>
+    </div>
+
+    <!-- Main content -->
+    <div class="h-content">
+
+        <!-- Eyebrow -->
+        <div class="h-eyebrow">
+            <span class="h-eyebrow-dot"></span>
+            Trusted by 2M+ Travellers Worldwide
+        </div>
+
+        <!-- Headline -->
+        <h1 class="h-headline">
+            Your next
+            <em>adventure</em>
+            <span>starts here.</span>
+        </h1>
+
+        <!-- Sub -->
+        <p class="h-sub">
+            Discover handpicked stays, flights & packages across 500+ destinations — all in one place, with zero booking fees.
+        </p>
+
+        <!-- Search bar -->
+        <div class="h-search-wrap">
+            <div class="h-search-box">
+                <div class="h-search-field">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" placeholder="Where do you want to go?" name="q" form="hero-search"/>
+                </div>
+                <div class="h-search-dates">
+                    <div class="h-date-field">
+                        <div class="h-date-label">Check in</div>
+                        <div class="h-date-val">Add dates</div>
+                    </div>
+                    <div class="h-date-field">
+                        <div class="h-date-label">Check out</div>
+                        <div class="h-date-val">Add dates</div>
+                    </div>
+                    <div class="h-date-field">
+                        <div class="h-date-label">Guests</div>
+                        <div class="h-date-val">1 guest</div>
+                    </div>
+                </div>
+                <form id="hero-search" action="/listings" method="get">
+                    <button class="h-search-btn" type="submit">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                        Search
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick chips -->
+        <div class="h-chips">
+            <span class="h-chips-label">Popular:</span>
+            <a href="/listings/filter/Beach" class="h-chip">🏖 Beach</a>
+            <a href="/listings/filter/Mountains" class="h-chip">🏔 Mountains</a>
+            <a href="/listings/filter/Trending" class="h-chip">🔥 Trending</a>
+            <a href="/listings/filter/Castles" class="h-chip">🏰 Castles</a>
+            <a href="/listings/filter/Camping" class="h-chip">⛺ Camping</a>
+            <a href="/listings/filter/Amazing-Pools" class="h-chip">🏊 Amazing Pools</a>
+        </div>
+
+    </div>
+
+    <!-- Slide dots -->
+    <div class="h-dots" id="h-dots">
+        <button class="h-dot active" aria-label="Slide 1"></button>
+        <button class="h-dot" aria-label="Slide 2"></button>
+        <button class="h-dot" aria-label="Slide 3"></button>
+        <button class="h-dot" aria-label="Slide 4"></button>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="h-stats">
+        <div class="h-stat">
+            <div class="h-stat-num">10<span>K+</span></div>
+            <div class="h-stat-label">Properties</div>
+        </div>
+        <div class="h-stat">
+            <div class="h-stat-num">500<span>+</span></div>
+            <div class="h-stat-label">Destinations</div>
+        </div>
+        <div class="h-stat">
+            <div class="h-stat-num">4.8<span>★</span></div>
+            <div class="h-stat-label">Avg Rating</div>
+        </div>
+        <div class="h-stat">
+            <div class="h-stat-num">₹<span>0</span></div>
+            <div class="h-stat-label">Booking Fees</div>
+        </div>
+        <div class="h-stat">
+            <div class="h-stat-num">2<span>M+</span></div>
+            <div class="h-stat-label">Happy Travellers</div>
+        </div>
+    </div>
+
+</section>
+
+<script>
+(function() {
+    /* ── Slideshow ── */
+    var LOCATIONS = ['Swiss Alps', 'Goa, India', 'Kyoto, Japan', 'London, UK'];
+    var slides    = document.querySelectorAll('#h-slides .h-slide');
+    var dots      = document.querySelectorAll('#h-dots .h-dot');
+    var locName   = document.getElementById('h-location-name');
+    var current   = 0;
+    var autoTimer;
+
+    function goTo(idx) {
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('active');
+        current = (idx + slides.length) % slides.length;
+        slides[current].classList.add('active');
+        dots[current].classList.add('active');
+        locName.style.opacity = '0';
+        setTimeout(function() {
+            locName.textContent = LOCATIONS[current];
+            locName.style.opacity = '1';
+        }, 400);
+    }
+
+    function startAuto() { autoTimer = setInterval(function() { goTo(current + 1); }, 5000); }
+    function resetAuto() { clearInterval(autoTimer); startAuto(); }
+
+    locName.style.transition = 'opacity 0.4s ease';
+    dots.forEach(function(dot, i) {
+        dot.addEventListener('click', function() { goTo(i); resetAuto(); });
+    });
+    startAuto();
+
+    /* ── Film grain ── */
+    var canvas = document.getElementById('h-grain-canvas');
+    if (canvas) {
+        var ctx = canvas.getContext('2d');
+        function resizeGrain() {
+            canvas.width  = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+        }
+        resizeGrain();
+        window.addEventListener('resize', resizeGrain);
+        (function drawGrain() {
+            var w = canvas.width, h = canvas.height;
+            var img = ctx.createImageData(w, h);
+            var d = img.data;
+            for (var i = 0; i < d.length; i += 4) {
+                var v = Math.random() * 255 | 0;
+                d[i] = d[i+1] = d[i+2] = v;
+                d[i+3] = 28;
+            }
+            ctx.putImageData(img, 0, 0);
+            requestAnimationFrame(drawGrain);
+        })();
+    }
+})();
+</script>
+
+<!-- ══════════════════════════════════════
+     FEATURED DESTINATIONS
+══════════════════════════════════════ -->
+<div class="container-fluid px-0">
+<section class="h-destinations">
+
+    <div class="h-section-head">
+        <div class="h-section-eyebrow">Explore the World</div>
+        <h2 class="h-section-title">Top Destinations Right Now</h2>
+        <p class="h-section-sub">Curated picks loved by thousands of WanderLust travellers</p>
+    </div>
+
+    <div class="h-dest-grid">
+        <a class="h-dest-card" href="/listings/filter/Beach">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Goa Beach" loading="lazy"/>
+            <div class="h-dest-card-overlay"></div>
+            <div class="h-dest-info">
+                <div class="h-dest-name">Goa, India</div>
+                <div class="h-dest-count">240+ properties</div>
+            </div>
+        </a>
+        <a class="h-dest-card" href="/listings/filter/Mountains">
+            <img src="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&auto=format&fit=crop&q=80" alt="Manali" loading="lazy"/>
+            <div class="h-dest-card-overlay"></div>
+            <div class="h-dest-info">
+                <div class="h-dest-name">Manali</div>
+                <div class="h-dest-count">180+ properties</div>
+            </div>
+        </a>
+        <a class="h-dest-card" href="/listings/filter/Iconic-Cities">
+            <img src="https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&auto=format&fit=crop&q=80" alt="Delhi" loading="lazy"/>
+            <div class="h-dest-card-overlay"></div>
+            <div class="h-dest-info">
+                <div class="h-dest-name">New Delhi</div>
+                <div class="h-dest-count">320+ properties</div>
+            </div>
+        </a>
+        <a class="h-dest-card" href="/listings/filter/Countryside">
+            <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600&auto=format&fit=crop&q=80" alt="Kerala" loading="lazy"/>
+            <div class="h-dest-card-overlay"></div>
+            <div class="h-dest-info">
+                <div class="h-dest-name">Kerala</div>
+                <div class="h-dest-count">150+ properties</div>
+            </div>
+        </a>
+        <a class="h-dest-card" href="/listings/filter/Lake">
+            <img src="https://images.unsplash.com/photo-1625505826533-5c80aca7d157?w=600&auto=format&fit=crop&q=80" alt="Udaipur" loading="lazy"/>
+            <div class="h-dest-card-overlay"></div>
+            <div class="h-dest-info">
+                <div class="h-dest-name">Udaipur</div>
+                <div class="h-dest-count">95+ properties</div>
+            </div>
+        </a>
+    </div>
+    </section>
+</div>
+
+    <!-- Why WanderLust -->
+    <div class="h-why">
+        <div class="h-why-card">
+            <div class="h-why-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E61E4D" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+            </div>
+            <div class="h-why-title">100% Verified Properties</div>
+            <p class="h-why-desc">Every listing is manually reviewed and verified before going live. No surprises, only honest stays.</p>
+        </div>
+        <div class="h-why-card">
+            <div class="h-why-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E61E4D" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+            </div>
+            <div class="h-why-title">Zero Booking Fees</div>
+            <p class="h-why-desc">What you see is what you pay. No hidden charges, no platform fees — ever.</p>
+        </div>
+        <div class="h-why-card">
+            <div class="h-why-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E61E4D" stroke-width="2" stroke-linecap="round">
+                    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+                </svg>
+            </div>
+            <div class="h-why-title">24/7 Support</div>
+            <p class="h-why-desc">Our travel experts are always a message away, ready to help before, during, and after your trip.</p>
+        </div>
+    </div>
+
+    <!-- CTA Banner -->
+    <div class="h-cta-banner" style="margin-top: 64px;">
+        <div class="h-cta-text">
+            <h2>Ready to list your property?</h2>
+            <p>Join 10,000+ hosts earning with WanderLust — completely free to get started.</p>
+        </div>
+        <div class="h-cta-actions">
+            <a href="/listings/new" class="h-cta-btn-primary">List your property</a>
+            <a href="/listings" class="h-cta-btn-ghost">Browse all stays</a>
+        </div>
+    </div>
+
+</section>
